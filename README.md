@@ -2,14 +2,15 @@
 
 A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function prototype.
 
-## Upgrade (recommended)
+## Fresh Install (recommended)
+For a fresh Windows installation: install Python 3.11 x64, extract, run Install.bat, then Launch.bat. Install_Radio.bat and the other optional voice installers are unchanged. Build_EXE.bat creates a one-file Windows executable; this archive contains source and build scripts, not a precompiled executable.
+
+## Upgrade 
 1. Quit HEIMDALL (or WRAITH if still upgrading), including any running compiled EXE.
 2. Back up your existing installation folder and %LOCALAPPDATA%\EPOXE AI.
 3. Extract this archive into the existing application folder (or a new one if preferred). Keep your existing .venv if upgrading in place.
 4. Run Launch.bat. If you used a compiled EXE, run Build_EXE.bat to produce dist\HEIMDALL.exe. Do not use the old EXE.
 5. Say “Heimdall, status report”, or hold your existing push-to-talk key (Left Alt by default), speak, and release.
-
-For a fresh Windows installation: install Python 3.11 x64, extract, run Install.bat, then Launch.bat. Install_Radio.bat and the other optional voice installers are unchanged. Build_EXE.bat creates a one-file Windows executable; this archive contains source and build scripts, not a precompiled executable.
 
 ## 1.8.5 — New-install audio defaults
 Fresh settings files start with Kokoro / Lewis (UK), pace 0.90, bass resonance 0.38, Gaming profile, CPU processing and a 350 ms speech lead-in. Slider values are approximated from the requested screenshot. Existing settings and the separate World-Weary preset are not reset or changed.
