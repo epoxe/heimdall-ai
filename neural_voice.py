@@ -52,7 +52,7 @@ class NeuralVoice:
             with wave.open(buffer,'rb') as audio:
                 if audio.getsampwidth()!=2 or audio.getnchannels()!=1: raise ValueError('Expected mono 16-bit PCM')
                 return audio.readframes(audio.getnframes()),audio.getframerate()
-    def speak(self, text, get_volume=lambda:1.0, on_pcm=None, on_glitch=None, stop=None, excited=False, combat=False, critical=False):
+    def speak(self, text, get_volume=lambda:1.0, on_pcm=None, on_glitch=None, stop=None, excited=False, combat=False, critical=False,on_visemes=None):
         import sounddevice as sd
         depth=self.config.get('voice_depth','Deep')
         profile=self.config.get('robot_voice','Tactical')
@@ -83,6 +83,15 @@ class NeuralVoice:
                 if stop is not None and stop.is_set():return
                 prepared.append((robot.process(resonance(chunk),fault),fault))
             if not prepared or (stop is not None and stop.is_set()):return
+            # Compute timing from the exact audio scheduled for playback, including
+            # DSP changes in sample count. Skip the subprocess for critical alarms.
+            cues=()
+            if on_visemes is not None:
+                try:
+                    from lip_sync import analyze
+                    cues=analyze(b''.join(chunk for chunk,_ in prepared),rate,text,critical=critical,stop=stop)
+                except Exception:cues=()
+                if stop is not None and stop.is_set():return
             # Import/initialize the volume scaler before opening the device too.
             apply_volume(b'\x00\x00',.5)
             with sd.RawOutputStream(samplerate=rate,channels=1,dtype='int16',latency='high') as stream:
@@ -95,6 +104,9 @@ class NeuralVoice:
                 for block in silence_blocks(rate,lead_ms(self.config.get('speech_lead_ms'))):
                     if cancelled():return
                     stream.write(block)
+                if on_visemes is not None:
+                    try:on_visemes(cues,max(0.,float(getattr(stream,'latency',0.) or 0.)))
+                    except (TypeError,ValueError):on_visemes(cues,0.)
                 for chunk,fault in prepared:
                     if cancelled():return
                     scaled=apply_volume(chunk,get_volume())
@@ -105,5 +117,6 @@ class NeuralVoice:
                     if cancelled():return
                     stream.write(block)
         finally:
+            if on_visemes is not None:on_visemes((),0.)
             if on_pcm is not None: on_pcm(b'')
             if on_glitch is not None: on_glitch(False)

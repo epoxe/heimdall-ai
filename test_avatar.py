@@ -11,7 +11,7 @@ class AvatarTests(unittest.TestCase):
         self.assertEqual([mouth_shape(v) for v in [0,.12,.4,.9]],[0,1,2,3])
     def test_blinks_and_glitches(self):
         self.assertNotEqual(portrait(0,True),portrait(0))
-        self.assertNotEqual(portrait(0,False,8),portrait(0))
+        self.assertEqual(portrait(0,False,8).tobytes(),portrait(0).tobytes())
         self.assertEqual(portrait(0,False,8),portrait(0,False,8))
     def test_photoreal_atlas_frames(self):
         from PIL import Image
@@ -44,4 +44,4 @@ class AvatarTests(unittest.TestCase):
         im=frame_image(portrait(3))
         self.assertEqual(im.size,(256,256))
         self.assertEqual(im.mode,'RGB')
-        self.assertEqual(im.getpixel((0,0)),sprite('speak_high').getpixel((0,0)))
+        self.assertEqual(im.getpixel((0,0)),artwork().getpixel((0,0)))

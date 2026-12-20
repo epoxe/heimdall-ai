@@ -20,6 +20,20 @@ def raster(width, height, phase, seed=0):
             lines.append((x,y,width,y,'#4e9cda',rng.randint(1,3)))
     return lines
 
+def outside_rect(lines,rect):
+    # Exclude the fixed portrait from both scan lines and transient glare.
+    if rect is None:return lines
+    x0,y0,x1,y1=rect; out=[]
+    for a,b,c,d,color,weight in lines:
+        if b==d and y0-weight<=b<=y1+weight:
+            if a<x0-weight:out.append((a,b,min(c,x0-weight),d,color,weight))
+            if c>x1+weight:out.append((max(a,x1+weight),b,c,d,color,weight))
+        elif a==c and x0-weight<=a<=x1+weight:
+            if b<y0-weight:out.append((a,b,c,min(d,y0-weight),color,weight))
+            if d>y1+weight:out.append((a,max(b,y1+weight),c,d,color,weight))
+        else:out.append((a,b,c,d,color,weight))
+    return out
+
 class CRTGlass:
     def __init__(self, owner):
         import ctypes
@@ -59,13 +73,18 @@ class CRTGlass:
         if not self.visible:
             self.window.deiconify(); self.visible=True; self.native(48)
             self.user.SetWindowPos(self.hwnd,None,x,y,w,h,0x14)
-        if self.size!=(w,h):
+        rect=None
+        excluded=getattr(o,'_crt_exclude',None)
+        if excluded is not None and excluded.winfo_viewable():
+            ex,ey=excluded.winfo_rootx()-x,excluded.winfo_rooty()-y
+            rect=(ex,ey,ex+excluded.winfo_width(),ey+excluded.winfo_height())
+        if self.size!=(w,h,rect):
             self.canvas.delete('raster')
-            for a,b,c,d,color,weight in raster(w,h,0)[:len(range(1,h,3))]:
+            for a,b,c,d,color,weight in outside_rect(raster(w,h,0)[:len(range(1,h,3))],rect):
                 self.canvas.create_line(a,b,c,d,fill=color,width=weight,tags='raster')
-            self.size=(w,h)
+            self.size=(w,h,rect)
         self.canvas.delete('motion')
-        for a,b,c,d,color,weight in raster(w,h,phase,seed)[len(range(1,h,3)):]:
+        for a,b,c,d,color,weight in outside_rect(raster(w,h,phase,seed)[len(range(1,h,3)):],rect):
             self.canvas.create_line(a,b,c,d,fill=color,width=weight,tags='motion')
         self.native(85 if seed else 48)
 

@@ -1,7 +1,7 @@
 """Read-only warning logic. Unknown readings are never damage."""
 from pronunciation import normalize_pronunciation
 from speech_lane import lane_for
-from speech_padding import sapi_padded
+from speech_padding import sapi_padded, lead_ms
 import math,time
 
 DAMAGE_ALERT_COOLDOWN=20.0
@@ -98,7 +98,7 @@ def play_warning(app,voice,line,rank):
         voice.config['voice_stutter']=False
     elif rank<2:
         voice.config['neural_length_scale']=float(app.cfg.get('neural_length_scale',.90))*(.92 if rank==0 else .96)
-    voice.speak(normalize_pronunciation(line),lambda:app.volume,on_pcm=app.alert_audio,stop=app.alert_stop,combat=getattr(app,'combat_active',False),critical=rank==0)
+    voice.speak(normalize_pronunciation(line),lambda:app.volume,on_pcm=app.alert_audio,on_visemes=getattr(app,'alert_visemes',None),stop=app.alert_stop,combat=getattr(app,'combat_active',False),critical=rank==0)
 
 def speak_alerts(app,home):
     import queue
@@ -134,6 +134,11 @@ def speak_alerts(app,home):
                 idx=int(app.cfg.get('voice_index',0))
                 if 0<=idx<voices.Count:windows.Voice=voices.Item(idx)
             app.alert_fallback=True
+            try:
+                from lip_sync import text_cues
+                callback=getattr(app,'alert_visemes',None)
+                if callback:callback(text_cues(line),lead_ms(app.cfg.get('speech_lead_ms'))/1000)
+            except Exception:pass
             windows.Volume=round(app.volume*100)
             windows.Rate=2-rank
             windows.Speak(sapi_padded(normalize_pronunciation(line),app.cfg.get("speech_lead_ms")),9)
@@ -144,7 +149,7 @@ def speak_alerts(app,home):
             app.events.put(('log','Warning audio unavailable. '+str(exc)))
         finally:
             app.alert_fallback=False
-            app.alert_pcm=(0.,0.)
+            app.alert_pcm=(0.,0.);app.alert_lipsync=None
             lane.release(app,'alert')
             app.alarms.task_done()
 

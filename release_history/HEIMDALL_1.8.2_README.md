@@ -1,0 +1,45 @@
+# HEIMDALL 1.8.2 beta — NorseLine Fleet Intelligence
+
+A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function prototype.
+
+## Upgrade (recommended)
+1. Quit HEIMDALL (or WRAITH if still upgrading), including any running compiled EXE.
+2. Back up your existing installation folder and %LOCALAPPDATA%\EPOXE AI.
+3. Extract this archive into the existing application folder (or a new one if preferred). Keep your existing .venv if upgrading in place.
+4. Run Launch.bat. If you used a compiled EXE, run Build_EXE.bat to produce dist\HEIMDALL.exe. Do not use the old EXE.
+5. Say “Heimdall, status report”, or hold your existing push-to-talk key (Left Alt by default), speak, and release.
+
+For a fresh Windows installation: install Python 3.11 x64, extract, run Install.bat, then Launch.bat. Install_Radio.bat and the other optional voice installers are unchanged. Build_EXE.bat creates a one-file Windows executable; this archive contains source and build scripts, not a precompiled executable.
+
+## New cinematic avatar in 1.8.2
+- Completely new full-character animation system. Nine phoneme-specific full portrait poses and 180 pre-rendered optical-flow transition frames, with separate transparent character and engraved Bifröst ring layers. The ring actually rotates continuously through 360 degrees every 24 seconds, behind the character and separate from all expressions.
+- New generated idle expression and gesture assets, including blink, glances, thinking, facepalm and sipping. Existing randomized gesture director and right-click previews retained.
+- Rhubarb Lip Sync v1.14.0 (bundled Windows executable, model resources, and license) analyzes the actual synthesized PCM before playback using its fast phonetic recognizer. Audio is never uploaded. Time-bound analysis (up to 3.2 seconds) falls back to text/energy alignment on failure or timeout. Critical warnings skip subprocess analysis, and priority interruptions cancel it. Windows SAPI uses estimated text cues because the existing SAPI path does not expose PCM.
+- No live mouth-volume-based animation, no camera zoom or glitch. Pre-rendered optical-flow inbetweens are chosen with real cue timing and rendered at ~30 FPS.
+- Included MP4 preview uses the actual clip player and offline phonetic cue extraction with a sample speech voice; it does NOT change or represent the installed HEIMDALL voice. The preview is an example of the new animation, not a recording of the Windows application.
+- No new runtime Python dependencies. Existing voice models and settings remain unchanged. Build_EXE.bat now includes the extra Rhubarb resources; the compiled EXE is larger.
+- This is pre-rendered 2D facial animation, not a true 3D rig or neural talking-head video generator. Lip motion is based on estimated phoneme cues and cannot be guaranteed to be perfect for all audio.
+
+## Earlier 1.8.0 features
+- NorseLine blue, navy, icy cyan and silver visual system across the main window, settings, controls, database and Windows title bar.
+- Actual NorseLine organization logo in the masthead and app icon, sourced from the RSI org page.
+- Master portrait of Heimdall, 16 newly generated expression/gesture keyframes and 66 total atlas sprites. All 14 existing clips retained: idle, blink, port/starboard glance, curiosity, thinking, disappointment, exasperation, facepalm, drink, alert, speech, processing, listening.
+- Audio-reactive speech and priority handling (critical alert, speaking, processing, listening, idle). Right-click the portrait for gesture previews. The included MP4 is a compositor preview, not a live Windows capture.
+- Wake word Heimdall, with local-recognition spelling variants and Computer retained as fallback. Old Wraith/Wrath aliases are removed on first launch; other custom aliases are preserved. Say just “Heimdall” to open the ten-second command window or speak a command inline. The Vosk model may transcribe uncommon names differently; exact microphone results depend on hardware, pronunciation and the speech model.
+- Updated assistant identity, prompts, logs, offline identity response and executable name.
+
+## Existing features remain
+Existing voice engines, PTT key and modes, deep voice settings, simulated corruption, CRT toggle, conversation/personality, ChatGPT integration, Captain database, telemetry auth and native ship controls, alarms, timers, flight/mission memory, HCN controls, now-playing music commentary and official RSI Comm-Link updates are retained.
+
+The %LOCALAPPDATA%\EPOXE AI directory and legacy Windows Credential Manager target remain unchanged deliberately so existing memories, sign-in, settings, models and passphrase are not lost. Do not execute both versions simultaneously.
+
+Historical release documentation (including previous setup details) is in release_history/. Its old WRAITH-specific filenames and instructions are retained as historical reference only.
+
+## Notes
+This release is a 2D sprite-based avatar, not a real-time 3D rig. The Windows executable must be built on Windows. Live microphone recognition, radio playback, Windows UI and game connectivity require a Windows/Star Citizen test.
+
+## Automated verification
+494 regression tests passed in the packaging workspace, including pre-rendered clip availability, ring occlusion, phoneme-cue timing, CRT exclusion and earlier features. Windows hardware and EXE build remain unverified.
+
+## Third-party engine
+Rhubarb Lip Sync 1.14.0 is distributed under its included MIT and third-party notices in rhubarb/LICENSE.md. Upstream release: https://github.com/DanielSWolf/rhubarb-lip-sync/releases/tag/v1.14.0. The source-compatible authoring scripts are included; OpenCV is only required to regenerate assets, not to run the application.

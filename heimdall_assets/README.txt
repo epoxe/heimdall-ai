@@ -7,3 +7,8 @@ Idle breathing drift and speech amplitude mapping are rendered locally.
 norseline_logo.png is the actual emblem fetched from the RSI organization page:
 https://robertsspaceindustries.com/en/orgs/NORSELINE
 Image source: https://robertsspaceindustries.com/media/y9gmjyld2nao7r/logo/NORSELINE-Logo.png
+
+1.8.1: The old atlas is preserved for the original poses, but the live renderer
+uses the approved idle portrait as the base for 33 mouth opening levels and
+240 independent ring-light phases. New layers are generated locally at runtime
+from the existing art, with no webcam, network call or extra dependency.

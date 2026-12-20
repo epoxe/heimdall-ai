@@ -32,7 +32,7 @@ class HeimdallAnimationTests(unittest.TestCase):
         factory=Mock();a=PixelAvatar(Mock(),photo_factory=factory)
         for now in (0,.01,.02,.03):a.render(now=now)
         self.assertEqual(factory.call_count,1)
-        a.render(now=4,speaking=True,level=.1);a.render(now=5);self.assertEqual(factory.call_count,2)
+        a.render(now=4,speaking=True,level=.1);a.render(now=5);self.assertEqual(factory.call_count,3)
         a.set_size(200);a.render(now=5.1)
         self.assertEqual(factory.call_args.args[0].size,(200,200))
         a.set_size(256);a.render(now=5.2)

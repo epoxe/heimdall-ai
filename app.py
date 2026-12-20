@@ -77,11 +77,11 @@ class App:
         self.voice_mode=self.cfg.get('voice_mode','Both'); self.voice_mode=self.voice_mode if self.voice_mode in ('Both','Push-to-talk','Wake word') else 'Both'; self.mic_error=None
         self.volume=volume_scale(self.cfg.get('voice_volume',1.0)); self.volume_save_job=None
         self.laugh_sounds=bool(self.cfg.get('laugh_sounds',True)); self.command_chirps=bool(self.cfg.get('command_chirps',True)); self.chirp_failed=False; self.chirping=False; self.ptt_active=False; self.wake_pending=False; self.last_voice_activity=0
-        self.situation=Advisory(); self.plan=None; self.levels=[0.0]*48; self.audio_at=0; self.speaking=False; self.avatar_pcm=(0.0,0.0); self.avatar_neural=False; self.voice_fault=False; self.phase=0; self.mode=self.cfg.get('personality','Maximum sarcasm'); self.timers=[]; self.recording=False
+        self.situation=Advisory(); self.plan=None; self.levels=[0.0]*48; self.audio_at=0; self.speaking=False; self.avatar_pcm=(0.0,0.0); self.avatar_lipsync=None; self.alert_lipsync=None; self.avatar_neural=False; self.voice_fault=False; self.phase=0; self.mode=self.cfg.get('personality','Maximum sarcasm'); self.timers=[]; self.recording=False
         self.radio_comment_clock=RadioCommentClock()
         self.news=NewsService(HOME/'rsi_news_seen.json')
         self.radio=Radio(self.cfg.get('radio_volume',35),self.radio_duck,lambda msg:self.events.put(('log','HCN // '+msg)))
-        root.title('NORSELINE | HEIMDALL v1.8.0-beta')
+        root.title('NORSELINE | HEIMDALL v1.8.3-beta')
         from title_theme import install
         install(root)
         root.geometry(f'{min(1160,root.winfo_screenwidth()-20)}x{min(880,root.winfo_screenheight()-90)}'); root.minsize(880,650); root.configure(bg=BG)
@@ -126,13 +126,14 @@ class App:
         label(mast,'NORSELINE',bg=PLATE,font=(ui_face,23,'bold'),fg=TEXT).pack(side='left')
         label(mast,'FLEET INTELLIGENCE',bg=PLATE,font=(ui_face,11,'bold'),fg=ACCENT).pack(side='left',padx=(12,0))
         button(mast,'SETTINGS',self.show_settings).pack(side='right',padx=(10,0))
-        label(mast,'REV 1.8.0',bg=PLATE,fg=MUTED,font=(face,10)).pack(side='right')
+        label(mast,'REV 1.8.3',bg=PLATE,fg=MUTED,font=(face,10)).pack(side='right')
         rail(shell,6).pack(fill='x')
         hero=tk.Frame(shell,bg=LINE,padx=1,pady=1);hero.pack(fill='x',pady=(7,0))
         hero.columnconfigure(1,weight=1)
         mount=tk.Frame(hero,bg=PORTRAIT_BG);mount.grid(row=0,column=0,sticky='ns',padx=(0,1))
         avatar_canvas=tk.Canvas(mount,width=N,height=N,bg=PORTRAIT_BG,highlightthickness=0,bd=0)
         avatar_canvas.pack(padx=4,pady=(3,0))
+        root._crt_exclude=avatar_canvas # keep portrait immune to full-screen CRT corruption
         self.crt_enabled=bool(self.cfg.get("crt_effects",False));self.crt_clock=CRTClock(time.monotonic())
         self.avatar=PixelAvatar(avatar_canvas,ACCENT,1)
         self.avatar.render(crt=False)
@@ -225,7 +226,7 @@ class App:
         threading.Thread(target=warm,daemon=True).start()
         threading.Thread(target=speak_alerts,args=(self,HOME),daemon=True).start()
         self.news.start(lambda:self.cfg.get('rsi_news',True))
-        threading.Thread(target=self.refill_thoughts,daemon=True).start(); threading.Thread(target=self.worker,daemon=True).start(); threading.Thread(target=self.listen,daemon=True).start(); root.after(50,self.poll); root.after(100,self.poll_telemetry); root.after(40,self.draw_wave); root.protocol('WM_DELETE_WINDOW',self.close)
+        threading.Thread(target=self.refill_thoughts,daemon=True).start(); threading.Thread(target=self.worker,daemon=True).start(); threading.Thread(target=self.listen,daemon=True).start(); root.after(50,self.poll); root.after(100,self.poll_telemetry); root.after(33,self.draw_wave); root.protocol('WM_DELETE_WINDOW',self.close)
     def radio_duck(self):
         # Raw key polling also ducks when PTT is held before the recognizer is ready.
         held=False
@@ -600,15 +601,22 @@ class App:
         if effect:seed=int(now*15)
         self.crt_screens.update(self.crt_enabled,self.phase,seed)
         level,at=self.alert_pcm if warning else self.avatar_pcm
-        self.avatar.render(speaking=warning or self.speaking,level=level if time.monotonic()-at<.20 else 0,chirping=self.chirping,fallback=(warning and self.alert_fallback) or (self.speaking and not self.avatar_neural),phase=self.phase,alert=warning,glitching=effect or (self.voice_fault and self.speaking),crt=False,crt_seed=0,busy=self.busy.is_set(),listening=self.recording)
+        self.avatar.render(speaking=warning or self.speaking,level=level if time.monotonic()-at<.20 else 0,chirping=self.chirping,fallback=(warning and self.alert_fallback) or (self.speaking and not self.avatar_neural),phase=self.phase,alert=warning,glitching=False,crt=False,crt_seed=0,busy=self.busy.is_set(),listening=self.recording,viseme_track=getattr(self,'alert_lipsync',None) if warning else getattr(self,'avatar_lipsync',None))
         avatar_state='ALERT' if warning else 'TRANSMIT' if self.speaking or self.chirping else 'PROCESSING' if self.busy.is_set() else 'LISTENING' if self.recording else 'STANDBY'
         if avatar_state=='STANDBY' and self.avatar.current_gesture:
             avatar_state=GESTURES[self.avatar.current_gesture].upper()
         state_text='AVATAR  /  '+avatar_state
         if self.avatar_state.get()!=state_text:self.avatar_state.set(state_text)
-        self.root.after(40,self.draw_wave)
+        self.root.after(33,self.draw_wave)
     def stop_audio(self):
         self.interrupt.set();self.alert_stop.set()
+    def avatar_visemes(self,cues,delay=0.):
+        self.avatar_lipsync=(tuple(cues),time.monotonic()+delay) if cues else None
+    def alert_visemes(self,cues,delay=0.):
+        self.alert_lipsync=(tuple(cues),time.monotonic()+delay) if cues else None
+    def windows_visemes(self,spoken):
+        from lip_sync import text_cues
+        self.avatar_visemes(text_cues(spoken),speech_lead_ms(self.cfg.get('speech_lead_ms'))/1000)
     def alert_audio(self,pcm):
         self.alert_pcm=(pcm_level(pcm),time.monotonic())
     def avatar_audio(self,pcm):
@@ -1148,15 +1156,15 @@ class App:
                     if k=='generated_banter' and (not self.banter_valid(req,time.monotonic(),self.telemetry.snapshot()) or self.ptt_active or self.wake_pending or self.combat_active or not self.alarms.empty() or not self.jobs.empty()):continue
                     if k=='generated_banter' and kind=='news':self.events.put(('log','RSI COMM-LINK // '+req.cue.facts['headline']+' | '+req.cue.facts['article_url']))
                     spoken=speech_text(answer,max_chars=6000 if self.reply_lesson else 1100)
-                    use_neural=self.cfg.get('voice_engine','neural')!='windows'; self.avatar_neural=use_neural;self.avatar_pcm=(0.0,0.0);self.speaking=True; self.events.put(('status','Speaking'))
+                    use_neural=self.cfg.get('voice_engine','neural')!='windows'; self.avatar_neural=use_neural;self.avatar_pcm=(0.0,0.0);self.avatar_lipsync=None;self.speaking=True; self.events.put(('status','Speaking'))
                     excited=(k=='generated_banter' and (kind in ('pull','mission') or (kind in CREDIT_KINDS and req.cue.facts.get('scale') in ('large','enormous','colossal')) or (kind=='ship' and req.cue.facts.get('ship_group') in ('large','elite')))) or (k=='mission_complete' and self.mode!='Professional') or k=='banter' and kind in ('spend_big','profit_big') or (k=='ask' and getattr(getattr(self,'flight',None),'high',False) and not binding and not clarify)
                     completed=False
                     if use_neural:
-                        try: neural.speak(spoken,lambda:self.volume,on_pcm=self.avatar_audio,on_glitch=self.avatar_fault,stop=self.interrupt,excited=excited,combat=getattr(self,'combat_active',False)); completed=True
+                        try: neural.speak(spoken,lambda:self.volume,on_pcm=self.avatar_audio,on_visemes=self.avatar_visemes,on_glitch=self.avatar_fault,stop=self.interrupt,excited=excited,combat=getattr(self,'combat_active',False)); completed=True
                         except Exception as e:
                             self.events.put(('log','Neural playback failed; Windows fallback: '+str(e))); self.avatar_neural=False
-                            if engine and not self.interrupt.is_set() and 'after playback began' not in str(e): windows_speech(engine,spoken,self.volume,self.interrupt,self.cfg.get("speech_lead_ms",350)); completed=True
-                    elif engine: windows_speech(engine,spoken,self.volume,self.interrupt,self.cfg.get("speech_lead_ms",350)); completed=True
+                            if engine and not self.interrupt.is_set() and 'after playback began' not in str(e): self.windows_visemes(spoken); windows_speech(engine,spoken,self.volume,self.interrupt,self.cfg.get("speech_lead_ms",350)); completed=True
+                    elif engine: self.windows_visemes(spoken); windows_speech(engine,spoken,self.volume,self.interrupt,self.cfg.get("speech_lead_ms",350)); completed=True
                     if k=='generated_banter' and kind=='news' and completed and not self.interrupt.is_set():self.news.mark_seen(req.cue.facts['article_id'])
                     if k in ('banter','generated_banter') and kind=='stress' and completed:
                         self.engagement.mark_stress_spoken()
@@ -1171,7 +1179,7 @@ class App:
             finally:
                 self.last_output_at=time.monotonic()
                 if roast_ticket is not None:self.roast_clock.finish(roast_ticket,self.last_output_at,roast_played,retry=False)
-                self.speaking=False;self.voice_fault=False;self.avatar_neural=False;self.avatar_pcm=(0.0,0.0)
+                self.speaking=False;self.voice_fault=False;self.avatar_neural=False;self.avatar_pcm=(0.0,0.0);self.avatar_lipsync=None
                 if voice_lane_held:lane.release(self,'normal')
                 self.busy.clear();self.events.put(('status',self.ready_status()))
     def handle(self,s):

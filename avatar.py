@@ -10,9 +10,9 @@ import struct
 import time
 from functools import lru_cache
 from pathlib import Path
-from PIL import Image, ImageChops, ImageEnhance, ImageTk
-from crt_fx import crt_frame
-from norseline_theme import PORTRAIT_BG
+from PIL import Image, ImageTk
+from avatar_layers import MOUTH_STEPS, RING_STEPS, RING_SECONDS
+import cinematic_avatar as cinema
 
 N = 256
 ASSETS = Path(__file__).with_name('heimdall_assets')
@@ -91,27 +91,15 @@ def frame_image(frame,color=None,pixel=1):
 def sized_sprite(name, size):
     return source_sprite(name).resize((size,size), Image.Resampling.LANCZOS)
 
+@lru_cache(maxsize=1)
+def layers():
+    from avatar_layers import PortraitLayers
+    return PortraitLayers(source_sprite)
+
 @lru_cache(maxsize=160)
-def visual_frame(name, size, motion=0, glitch=0):
-    """Subpixel servo drift plus pose-specific artwork; no hard pixel scaling."""
-    base = sized_sprite(name, size)
-    # Asymmetric gentle motion, under 1% of the portrait. 12 phases remain cacheable.
-    if motion:
-        t = motion * math.tau / 12
-        margin = size*.009
-        x = margin + math.sin(t)*margin*.55
-        y = margin + math.cos(t)*margin*.42
-        side = size-2*margin
-        im = base.transform((size,size),Image.Transform.EXTENT,(x,y,x+side,y+side),Image.Resampling.BICUBIC)
-    else:
-        im=base
-    if not glitch: return im
-    rng=random.Random(glitch); out=im.copy()
-    for y in (rng.randrange(size//4,size*2//5),rng.randrange(size*2//5,size*5//6)):
-        height=max(1,rng.randrange(2,6)*size//256); shift=rng.choice((-5,-3,3,5))*size//256
-        out.paste(PORTRAIT_BG,(0,y,size,y+height))
-        out.paste(im.crop((0,y,size,y+height)),(shift,y))
-    return out
+def visual_frame(name,size,motion=0,glitch=0):
+    """Compatibility API: motion/glitch can no longer move the portrait."""
+    return layers().frame(name,size)
 
 class IdleDirector:
     """Weighted idle gestures; rare actions have independent cooldowns."""
@@ -155,7 +143,7 @@ class PixelAvatar:
         self.photo=None;self.item=None;self.last=None;self.photos={}
         self.state=None;self.state_since=0.;self.alerting=False;self.alert_since=0.
         self.current_sprite='idle';self.current_gesture=None;self.director=IdleDirector(rng)
-        self.last_level=0.
+        self.last_level=0.; self.mouth_level=0.; self.mouth_step=0; self.last_render_time=None
         # Load the atlas now; individual frames cache lazily as used.
         source_sprite('idle')
     def set_size(self,size):
@@ -164,8 +152,10 @@ class PixelAvatar:
             self.size=size;self.photos.clear();self.last=None
     def preview_gesture(self,name):
         self.director.trigger(name)
-    def render(self,speaking=False,level=0,chirping=False,fallback=False,phase=0,now=None,glitching=False,crt=False,crt_seed=0,alert=False,busy=False,listening=False):
+    def render(self,speaking=False,level=0,chirping=False,fallback=False,phase=0,now=None,glitching=False,crt=False,crt_seed=0,alert=False,busy=False,listening=False,viseme_track=None):
         now=time.monotonic() if now is None else now
+        dt=.04 if self.last_render_time is None else max(0,min(.08,now-self.last_render_time))
+        self.last_render_time=now
         if alert and not self.alerting:self.alert_since=now
         self.alerting=bool(alert)
         state='alert' if alert and now-self.alert_since<.9 else 'chirp' if chirping else 'speech' if speaking else 'busy' if busy else 'listening' if listening else 'idle'
@@ -186,17 +176,28 @@ class PixelAvatar:
         else:
             name=self.director.sample(now);self.current_gesture=self.director.active
         self.current_sprite=name
-        motion=int(elapsed*6)%12 if state=='idle' and name=='idle' else 0
-        variant=1+int(now*12)%4 if glitching or chirping else 0
-        crt_variant=(1+crt_seed%4) if crt and crt_seed else 0
-        key=(name,motion,variant,bool(crt),crt_variant)
+        # Keep the legacy status/envelope bookkeeping for UI compatibility;
+        # the live portrait no longer uses those old mouth-patch frames.
+        target=max(0,min(1,float(level))) if state=='speech' else 0.
+        tau=.065 if target>self.mouth_level else .105
+        self.mouth_level+=(target-self.mouth_level)*(1-math.exp(-dt/tau))
+        if self.mouth_level<.012:self.mouth_level=0.
+        self.mouth_step=max(0,min(MOUTH_STEPS,round(self.mouth_level*MOUTH_STEPS)))
+        if speaking and viseme_track:
+            pose=cinema.track_pose(viseme_track,now)
+        elif state=='speech':
+            # Silence until actual cues arrive; no volume-controlled flapping.
+            pose='pose_X.webp'
+        elif state=='chirp':pose='pose_X.webp'
+        else:pose='gesture_'+name+'.webp' if name!='idle' else 'pose_X.webp'
+        angle=int((now%cinema.GATE_PERIOD)/cinema.GATE_PERIOD*720)%720
+        key=(pose,angle)
         if key==self.last:return
         photo=self.photos.get(key)
         if photo is None:
-            frame=visual_frame(name,self.size,motion,variant)
-            if crt:frame=crt_frame(frame,crt_variant)
+            frame=cinema.frame(pose,self.size,now)
             photo=self.photo_factory(frame,master=self.canvas)
-            if len(self.photos)>=100:self.photos.pop(next(iter(self.photos)))
+            if len(self.photos)>=72:self.photos.pop(next(iter(self.photos)))
             self.photos[key]=photo
         if self.item is None:self.item=self.canvas.create_image(0,0,anchor='nw',image=photo,tags='portrait')
         else:self.canvas.itemconfigure(self.item,image=photo)

@@ -1049,15 +1049,15 @@
       "frames": [
         {
           "sprite": "idle",
-          "ms": 220
+          "ms": 2300
         },
         {
-          "sprite": "speak_medium",
-          "ms": 170
+          "sprite": "blink_half",
+          "ms": 80
         },
         {
-          "sprite": "idle",
-          "ms": 970
+          "sprite": "blink_closed",
+          "ms": 100
         },
         {
           "sprite": "blink_half",
@@ -1065,7 +1065,7 @@
         },
         {
           "sprite": "idle",
-          "ms": 300
+          "ms": 1800
         }
       ]
     }
@@ -1090,5 +1090,12 @@
         "sprite": "speak_high"
       }
     ]
+  },
+  "liveCompositor": {
+    "fixedCamera": true,
+    "mouthLevels": 33,
+    "ringPhases": 240,
+    "ringSeconds": 9.6,
+    "notes": "Runtime-only, localized layers; no full portrait speech swapping."
   }
 }
