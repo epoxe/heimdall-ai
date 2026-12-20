@@ -1,0 +1,13 @@
+# W.R.A.I.T.H. 1.7.30 beta — Dynamic credit reactions
+
+- Removes the canned spending and earnings joke lists. Every eligible in-game balance increase/decrease becomes a fresh background GPT banter cue with the verified amount, direction and a magnitude tier (tiny, small, modest, substantial, large, enormous, colossal).
+- For credit reactions the account's existing model discovery selects an explicitly advertised Instant model (by slug or display label), rather than assuming a particular version/slug or using the normal preferred model. Normal conversations and other banter retain the configured model preference. The actual response model is still shown in the existing status area when reported.
+- The local verified credit amount precedes each generated quip. GPT is asked to invent only the reaction, not a monetary amount, transaction reason or reward. Numeric figures in the quip are rejected, and recent jokes and close paraphrases are filtered across sessions.
+- Existing aggregation, earnings minimum of 1,000 aUEC, spending/earnings cooldowns and settings remain. Pending changes wait for the background banter slot where possible, with the existing bounded expiry. Alerts, commands, combat and urgent speech retain priority. Large transactions use more animated voice delivery.
+- If Instant is not explicitly available to the signed-in account, the model request fails, or the output is rejected as repetitive/invalid, only the verified balance change is announced if still timely. There is no canned-joke fallback or silent substitution of a thinking model. Professional mode and disabled roast mode retain factual announcements.
+- Maximum sarcasm now prioritizes fresh dark dry humor and snark in everyday GPT replies and no longer randomly limits opted-in lighthearted teasing to 30% of requests. Dry Wit keeps a milder witty tone. Serious warnings, medical/combat situations and Professional mode retain their clear delivery. Existing local factual operational notices are not converted to GPT calls.
+- Boarding greeting, cardio cooldown, mission celebrations, audio, radio and the rest of v1.7.29 remain.
+
+Verification: 422 automated tests passed (ten new tests for credit reactions, model selection, aggregation, fallback, settings, and personality). Three SDK test modules requiring unavailable gRPC/protobuf were excluded. Live ChatGPT model enumeration and Windows/Star Citizen gameplay were not tested.
+
+Upgrade: close Wraith, extract this full source/build archive over your current installation, preserve .venv and run Launch.bat (or rebuild Build_EXE.bat). No new dependencies.

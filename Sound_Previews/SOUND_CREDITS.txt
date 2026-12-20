@@ -1,0 +1,5 @@
+B3 Dark Computer: original Wraith command sound.
+R5 Sinister Heavy Laugh: edited human recording, Evil laughter by stilgar (public domain).
+Source: https://commons.wikimedia.org/wiki/File:Evil_laughter.ogg
+Original: https://upload.wikimedia.org/wikipedia/commons/f/fb/Evil_laughter.ogg
+Edited excerpt 12.96–15.36 seconds, pitch shifted -6 semitones, EQ, saturation, quiet lower double and level adjustment.

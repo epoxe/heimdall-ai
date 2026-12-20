@@ -1,0 +1,13 @@
+# W.R.A.I.T.H. 1.7.24 beta — Live AI banter
+
+The existing ChatGPT plan connection and model setting now generate new, short in-character lines when a quiet-flight roast is due, a confirmed pilot death or verified positive-to-zero hull transition occurs, a high-G maneuver is detected, a new ship is boarded, or the Captain explicitly says "roast me", "give me a hard time", or "give me shit". No new API key or packages are introduced.
+
+- Prompts use the actual available in-game ship, ship group, location, operational mode, and measured G/heart-rate data. For high-G, the trigger supplies the captured peak and maneuver state. No captain database, player names, credentials, screen capture, or full telemetry dump is included in these background requests. The model is instructed not to invent events or causes.
+- The model receives the recent 40 generated lines; a local history saves up to 100 and rejects exact or substantially similar text, even after restarting. Varying creative angles help discourage repetition. No absolute semantic novelty guarantee is possible.
+- Canned roast decks and high-G/boarding joke lists are removed. Optional comments are skipped when ChatGPT is disconnected, the reply is late, a new higher-priority game/voice situation intervenes, or the output repeats recent material. Death and zero-hull notices remain factual and available without ChatGPT. Manual roast requests use the ordinary interactive request path.
+- Automatic generation is off the telemetry and speech worker threads, limited to one in-flight background request, and checks current connection, event freshness, selected personality, alert activity and voice availability before playback. The idle schedule and 90-second high-G cooldown remain. Boarding no longer starts the high-G cooldown. Neural TTS receives the excited flag for high-G and large/elite boarding reactions. The existing R5 laugh limiter remains.
+- Professional mode or disabling roast mode retains factual non-roast responses. The flight-banter switch continues to control high-G/boarding commentary. Other telemetry reminders, philosophy, welcome/mission commentary, radio and controls are unchanged. These additional spontaneous requests can count toward ChatGPT plan usage.
+
+Close Wraith, extract the complete source package, and launch with Launch.bat or rebuild using Build_EXE.bat. Existing settings, memories, and logs remain in the existing application-data directory. This ZIP contains source and Windows install/build scripts, not a compiled executable.
+
+Verification uses mocked ChatGPT and audio/game state; live account access and Windows/Star Citizen playback are untested.

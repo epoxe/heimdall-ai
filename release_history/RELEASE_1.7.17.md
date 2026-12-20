@@ -1,0 +1,12 @@
+# 1.7.17 beta — Mission operations
+
+- **Settings > Intelligence > Mission briefing, progress and completion**, enabled by default.
+- When a newly tracked contract is first reported, Wraith announces its title, giver and current HUD objective, with the number of visible objectives completed when known. Unreported details are not invented.
+- Wraith reads revised objectives, including formatted HUD progress (e.g. 3/5 becomes 3 of 5), and completed/total changes. Progress commentary uses brief dry reactions; rapid changes coalesce to the latest update. Normal progress announcements have a four-second minimum interval.
+- A verified transition from incomplete to all reported visible objectives complete triggers a randomized victory line in the selected voice, with excited delivery on compatible neural engines and a deep metallic gong if event sounds are enabled. Professional mode remains factual and does not add the gong.
+- Repeated identical telemetry, reconnects, initial already-completed contracts, abandonment and missing contract data do not falsely trigger a success. The 5.0.4 SDK provides tracked contract details, not a definitive final payout or server-side contract status; Wraith celebrates completion of the reported objectives, not a guaranteed payment or turn-in. A mission that disappears without ever reporting all objectives complete cannot be confirmed.
+- Briefly reported contract changes are buffered before the GUI polling loop, so a final-objective update immediately followed by untracking can still produce a celebration. Revision-cached details are retained through temporary actor-frame gaps with the same revision, cleared on untrack or reconnect, and never used for a different revision.
+- Normal warnings and navigation have priority. Mission comments wait until voice, critical alert, combat and medical conditions permit. Briefings/progress expire after 60 seconds without delivery, confirmed completion after 90 seconds.
+- Entirely local, no extra model calls or downloads. Existing settings, credentials, voice models, memories, welcome briefing and roast mode retained.
+- Upgrade: exit Wraith, extract over the existing app folder, preserving .venv, then run Launch.bat. If you use a compiled executable, run Build_EXE.bat on Windows and use the rebuilt dist/WRAITH.exe.
+- Tested with simulated contract changes and the existing regression suite. Actual game integration and Windows executable build require live Windows testing.

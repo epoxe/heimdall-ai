@@ -1,0 +1,1094 @@
+{
+  "name": "HEIMDALL \u2022 NorseLine fleet intelligence",
+  "master": "Heimdall_Master.png",
+  "atlas": {
+    "file": "Heimdall_Sprite_Atlas.png",
+    "width": 3328,
+    "height": 3744,
+    "columns": 8,
+    "rows": 9,
+    "cellWidth": 416,
+    "cellHeight": 416
+  },
+  "sprites": {
+    "idle": {
+      "file": "frames/idle.png",
+      "x": 0,
+      "y": 0
+    },
+    "look_left": {
+      "file": "frames/look_left.png",
+      "x": 416,
+      "y": 0
+    },
+    "look_right": {
+      "file": "frames/look_right.png",
+      "x": 832,
+      "y": 0
+    },
+    "curious": {
+      "file": "frames/curious.png",
+      "x": 1248,
+      "y": 0
+    },
+    "alert": {
+      "file": "frames/alert.png",
+      "x": 1664,
+      "y": 0
+    },
+    "think": {
+      "file": "frames/think.png",
+      "x": 2080,
+      "y": 0
+    },
+    "disappoint": {
+      "file": "frames/disappoint.png",
+      "x": 2496,
+      "y": 0
+    },
+    "exasperate": {
+      "file": "frames/exasperate.png",
+      "x": 2912,
+      "y": 0
+    },
+    "facepalm": {
+      "file": "frames/facepalm.png",
+      "x": 0,
+      "y": 416
+    },
+    "coffee_low": {
+      "file": "frames/coffee_low.png",
+      "x": 416,
+      "y": 416
+    },
+    "coffee_raise": {
+      "file": "frames/coffee_raise.png",
+      "x": 832,
+      "y": 416
+    },
+    "coffee_sip": {
+      "file": "frames/coffee_sip.png",
+      "x": 1248,
+      "y": 416
+    },
+    "coffee_satisfied": {
+      "file": "frames/coffee_satisfied.png",
+      "x": 1664,
+      "y": 416
+    },
+    "blink_half": {
+      "file": "frames/blink_half.png",
+      "x": 2080,
+      "y": 416
+    },
+    "blink_closed": {
+      "file": "frames/blink_closed.png",
+      "x": 2496,
+      "y": 416
+    },
+    "speak_low": {
+      "file": "frames/speak_low.png",
+      "x": 2912,
+      "y": 416
+    },
+    "speak_medium": {
+      "file": "frames/speak_medium.png",
+      "x": 0,
+      "y": 832
+    },
+    "speak_high": {
+      "file": "frames/speak_high.png",
+      "x": 416,
+      "y": 832
+    },
+    "idle_to_look_left_1": {
+      "file": "frames/idle_to_look_left_1.png",
+      "x": 832,
+      "y": 832
+    },
+    "idle_to_look_left_2": {
+      "file": "frames/idle_to_look_left_2.png",
+      "x": 1248,
+      "y": 832
+    },
+    "idle_to_look_left_3": {
+      "file": "frames/idle_to_look_left_3.png",
+      "x": 1664,
+      "y": 832
+    },
+    "idle_to_look_left_4": {
+      "file": "frames/idle_to_look_left_4.png",
+      "x": 2080,
+      "y": 832
+    },
+    "idle_to_look_right_1": {
+      "file": "frames/idle_to_look_right_1.png",
+      "x": 2496,
+      "y": 832
+    },
+    "idle_to_look_right_2": {
+      "file": "frames/idle_to_look_right_2.png",
+      "x": 2912,
+      "y": 832
+    },
+    "idle_to_look_right_3": {
+      "file": "frames/idle_to_look_right_3.png",
+      "x": 0,
+      "y": 1248
+    },
+    "idle_to_look_right_4": {
+      "file": "frames/idle_to_look_right_4.png",
+      "x": 416,
+      "y": 1248
+    },
+    "idle_to_curious_1": {
+      "file": "frames/idle_to_curious_1.png",
+      "x": 832,
+      "y": 1248
+    },
+    "idle_to_curious_2": {
+      "file": "frames/idle_to_curious_2.png",
+      "x": 1248,
+      "y": 1248
+    },
+    "idle_to_curious_3": {
+      "file": "frames/idle_to_curious_3.png",
+      "x": 1664,
+      "y": 1248
+    },
+    "idle_to_curious_4": {
+      "file": "frames/idle_to_curious_4.png",
+      "x": 2080,
+      "y": 1248
+    },
+    "idle_to_think_1": {
+      "file": "frames/idle_to_think_1.png",
+      "x": 2496,
+      "y": 1248
+    },
+    "idle_to_think_2": {
+      "file": "frames/idle_to_think_2.png",
+      "x": 2912,
+      "y": 1248
+    },
+    "idle_to_think_3": {
+      "file": "frames/idle_to_think_3.png",
+      "x": 0,
+      "y": 1664
+    },
+    "idle_to_think_4": {
+      "file": "frames/idle_to_think_4.png",
+      "x": 416,
+      "y": 1664
+    },
+    "think_to_disappoint_1": {
+      "file": "frames/think_to_disappoint_1.png",
+      "x": 832,
+      "y": 1664
+    },
+    "think_to_disappoint_2": {
+      "file": "frames/think_to_disappoint_2.png",
+      "x": 1248,
+      "y": 1664
+    },
+    "think_to_disappoint_3": {
+      "file": "frames/think_to_disappoint_3.png",
+      "x": 1664,
+      "y": 1664
+    },
+    "think_to_disappoint_4": {
+      "file": "frames/think_to_disappoint_4.png",
+      "x": 2080,
+      "y": 1664
+    },
+    "idle_to_exasperate_1": {
+      "file": "frames/idle_to_exasperate_1.png",
+      "x": 2496,
+      "y": 1664
+    },
+    "idle_to_exasperate_2": {
+      "file": "frames/idle_to_exasperate_2.png",
+      "x": 2912,
+      "y": 1664
+    },
+    "idle_to_exasperate_3": {
+      "file": "frames/idle_to_exasperate_3.png",
+      "x": 0,
+      "y": 2080
+    },
+    "idle_to_exasperate_4": {
+      "file": "frames/idle_to_exasperate_4.png",
+      "x": 416,
+      "y": 2080
+    },
+    "disappoint_to_facepalm_1": {
+      "file": "frames/disappoint_to_facepalm_1.png",
+      "x": 832,
+      "y": 2080
+    },
+    "disappoint_to_facepalm_2": {
+      "file": "frames/disappoint_to_facepalm_2.png",
+      "x": 1248,
+      "y": 2080
+    },
+    "disappoint_to_facepalm_3": {
+      "file": "frames/disappoint_to_facepalm_3.png",
+      "x": 1664,
+      "y": 2080
+    },
+    "disappoint_to_facepalm_4": {
+      "file": "frames/disappoint_to_facepalm_4.png",
+      "x": 2080,
+      "y": 2080
+    },
+    "idle_to_coffee_low_1": {
+      "file": "frames/idle_to_coffee_low_1.png",
+      "x": 2496,
+      "y": 2080
+    },
+    "idle_to_coffee_low_2": {
+      "file": "frames/idle_to_coffee_low_2.png",
+      "x": 2912,
+      "y": 2080
+    },
+    "idle_to_coffee_low_3": {
+      "file": "frames/idle_to_coffee_low_3.png",
+      "x": 0,
+      "y": 2496
+    },
+    "idle_to_coffee_low_4": {
+      "file": "frames/idle_to_coffee_low_4.png",
+      "x": 416,
+      "y": 2496
+    },
+    "coffee_low_to_coffee_raise_1": {
+      "file": "frames/coffee_low_to_coffee_raise_1.png",
+      "x": 832,
+      "y": 2496
+    },
+    "coffee_low_to_coffee_raise_2": {
+      "file": "frames/coffee_low_to_coffee_raise_2.png",
+      "x": 1248,
+      "y": 2496
+    },
+    "coffee_low_to_coffee_raise_3": {
+      "file": "frames/coffee_low_to_coffee_raise_3.png",
+      "x": 1664,
+      "y": 2496
+    },
+    "coffee_low_to_coffee_raise_4": {
+      "file": "frames/coffee_low_to_coffee_raise_4.png",
+      "x": 2080,
+      "y": 2496
+    },
+    "coffee_raise_to_coffee_sip_1": {
+      "file": "frames/coffee_raise_to_coffee_sip_1.png",
+      "x": 2496,
+      "y": 2496
+    },
+    "coffee_raise_to_coffee_sip_2": {
+      "file": "frames/coffee_raise_to_coffee_sip_2.png",
+      "x": 2912,
+      "y": 2496
+    },
+    "coffee_raise_to_coffee_sip_3": {
+      "file": "frames/coffee_raise_to_coffee_sip_3.png",
+      "x": 0,
+      "y": 2912
+    },
+    "coffee_raise_to_coffee_sip_4": {
+      "file": "frames/coffee_raise_to_coffee_sip_4.png",
+      "x": 416,
+      "y": 2912
+    },
+    "coffee_sip_to_coffee_satisfied_1": {
+      "file": "frames/coffee_sip_to_coffee_satisfied_1.png",
+      "x": 832,
+      "y": 2912
+    },
+    "coffee_sip_to_coffee_satisfied_2": {
+      "file": "frames/coffee_sip_to_coffee_satisfied_2.png",
+      "x": 1248,
+      "y": 2912
+    },
+    "coffee_sip_to_coffee_satisfied_3": {
+      "file": "frames/coffee_sip_to_coffee_satisfied_3.png",
+      "x": 1664,
+      "y": 2912
+    },
+    "coffee_sip_to_coffee_satisfied_4": {
+      "file": "frames/coffee_sip_to_coffee_satisfied_4.png",
+      "x": 2080,
+      "y": 2912
+    },
+    "coffee_satisfied_to_idle_1": {
+      "file": "frames/coffee_satisfied_to_idle_1.png",
+      "x": 2496,
+      "y": 2912
+    },
+    "coffee_satisfied_to_idle_2": {
+      "file": "frames/coffee_satisfied_to_idle_2.png",
+      "x": 2912,
+      "y": 2912
+    },
+    "coffee_satisfied_to_idle_3": {
+      "file": "frames/coffee_satisfied_to_idle_3.png",
+      "x": 0,
+      "y": 3328
+    },
+    "coffee_satisfied_to_idle_4": {
+      "file": "frames/coffee_satisfied_to_idle_4.png",
+      "x": 416,
+      "y": 3328
+    }
+  },
+  "animations": {
+    "idle": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 3200
+        },
+        {
+          "sprite": "blink_half",
+          "ms": 80
+        },
+        {
+          "sprite": "blink_closed",
+          "ms": 100
+        },
+        {
+          "sprite": "blink_half",
+          "ms": 80
+        },
+        {
+          "sprite": "idle",
+          "ms": 70
+        }
+      ]
+    },
+    "blink": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "blink_half",
+          "ms": 80
+        },
+        {
+          "sprite": "blink_closed",
+          "ms": 100
+        },
+        {
+          "sprite": "blink_half",
+          "ms": 80
+        },
+        {
+          "sprite": "idle",
+          "ms": 70
+        }
+      ]
+    },
+    "scan_left": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 70
+        },
+        {
+          "sprite": "idle_to_look_left_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_left_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_left_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_left_4",
+          "ms": 45
+        },
+        {
+          "sprite": "look_left",
+          "ms": 850
+        },
+        {
+          "sprite": "idle_to_look_left_4",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_left_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_left_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_left_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle",
+          "ms": 80
+        }
+      ]
+    },
+    "scan_right": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 70
+        },
+        {
+          "sprite": "idle_to_look_right_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_right_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_right_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_right_4",
+          "ms": 45
+        },
+        {
+          "sprite": "look_right",
+          "ms": 850
+        },
+        {
+          "sprite": "idle_to_look_right_4",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_right_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_right_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_look_right_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle",
+          "ms": 80
+        }
+      ]
+    },
+    "curiosity": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 70
+        },
+        {
+          "sprite": "idle_to_curious_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_curious_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_curious_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_curious_4",
+          "ms": 45
+        },
+        {
+          "sprite": "curious",
+          "ms": 1200
+        },
+        {
+          "sprite": "idle_to_curious_4",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_curious_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_curious_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_curious_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle",
+          "ms": 80
+        }
+      ]
+    },
+    "thinking": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 70
+        },
+        {
+          "sprite": "idle_to_think_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_4",
+          "ms": 45
+        },
+        {
+          "sprite": "think",
+          "ms": 1400
+        },
+        {
+          "sprite": "idle_to_think_4",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle",
+          "ms": 80
+        }
+      ]
+    },
+    "disappointed": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 80
+        },
+        {
+          "sprite": "idle_to_think_1",
+          "ms": 48
+        },
+        {
+          "sprite": "idle_to_think_2",
+          "ms": 48
+        },
+        {
+          "sprite": "idle_to_think_3",
+          "ms": 48
+        },
+        {
+          "sprite": "idle_to_think_4",
+          "ms": 48
+        },
+        {
+          "sprite": "think",
+          "ms": 260
+        },
+        {
+          "sprite": "think_to_disappoint_1",
+          "ms": 52
+        },
+        {
+          "sprite": "think_to_disappoint_2",
+          "ms": 52
+        },
+        {
+          "sprite": "think_to_disappoint_3",
+          "ms": 52
+        },
+        {
+          "sprite": "think_to_disappoint_4",
+          "ms": 52
+        },
+        {
+          "sprite": "disappoint",
+          "ms": 1700
+        },
+        {
+          "sprite": "think_to_disappoint_4",
+          "ms": 52
+        },
+        {
+          "sprite": "think_to_disappoint_3",
+          "ms": 52
+        },
+        {
+          "sprite": "think_to_disappoint_2",
+          "ms": 52
+        },
+        {
+          "sprite": "think_to_disappoint_1",
+          "ms": 52
+        },
+        {
+          "sprite": "think",
+          "ms": 200
+        },
+        {
+          "sprite": "idle_to_think_4",
+          "ms": 48
+        },
+        {
+          "sprite": "idle_to_think_3",
+          "ms": 48
+        },
+        {
+          "sprite": "idle_to_think_2",
+          "ms": 48
+        },
+        {
+          "sprite": "idle_to_think_1",
+          "ms": 48
+        },
+        {
+          "sprite": "idle",
+          "ms": 80
+        }
+      ]
+    },
+    "exasperated": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 70
+        },
+        {
+          "sprite": "idle_to_exasperate_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_exasperate_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_exasperate_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_exasperate_4",
+          "ms": 45
+        },
+        {
+          "sprite": "exasperate",
+          "ms": 1550
+        },
+        {
+          "sprite": "idle_to_exasperate_4",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_exasperate_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_exasperate_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_exasperate_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle",
+          "ms": 80
+        }
+      ]
+    },
+    "facepalm": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 80
+        },
+        {
+          "sprite": "idle_to_think_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_4",
+          "ms": 45
+        },
+        {
+          "sprite": "think",
+          "ms": 180
+        },
+        {
+          "sprite": "think_to_disappoint_1",
+          "ms": 45
+        },
+        {
+          "sprite": "think_to_disappoint_2",
+          "ms": 45
+        },
+        {
+          "sprite": "think_to_disappoint_3",
+          "ms": 45
+        },
+        {
+          "sprite": "think_to_disappoint_4",
+          "ms": 45
+        },
+        {
+          "sprite": "disappoint",
+          "ms": 220
+        },
+        {
+          "sprite": "disappoint_to_facepalm_1",
+          "ms": 52
+        },
+        {
+          "sprite": "disappoint_to_facepalm_2",
+          "ms": 52
+        },
+        {
+          "sprite": "disappoint_to_facepalm_3",
+          "ms": 52
+        },
+        {
+          "sprite": "disappoint_to_facepalm_4",
+          "ms": 52
+        },
+        {
+          "sprite": "facepalm",
+          "ms": 1700
+        },
+        {
+          "sprite": "disappoint_to_facepalm_4",
+          "ms": 52
+        },
+        {
+          "sprite": "disappoint_to_facepalm_3",
+          "ms": 52
+        },
+        {
+          "sprite": "disappoint_to_facepalm_2",
+          "ms": 52
+        },
+        {
+          "sprite": "disappoint_to_facepalm_1",
+          "ms": 52
+        },
+        {
+          "sprite": "think_to_disappoint_4",
+          "ms": 45
+        },
+        {
+          "sprite": "think_to_disappoint_3",
+          "ms": 45
+        },
+        {
+          "sprite": "think_to_disappoint_2",
+          "ms": 45
+        },
+        {
+          "sprite": "think_to_disappoint_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_4",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle",
+          "ms": 80
+        }
+      ]
+    },
+    "coffee": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 80
+        },
+        {
+          "sprite": "idle_to_coffee_low_1",
+          "ms": 50
+        },
+        {
+          "sprite": "idle_to_coffee_low_2",
+          "ms": 50
+        },
+        {
+          "sprite": "idle_to_coffee_low_3",
+          "ms": 50
+        },
+        {
+          "sprite": "idle_to_coffee_low_4",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_low",
+          "ms": 550
+        },
+        {
+          "sprite": "coffee_low_to_coffee_raise_1",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_low_to_coffee_raise_2",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_low_to_coffee_raise_3",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_low_to_coffee_raise_4",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_raise",
+          "ms": 280
+        },
+        {
+          "sprite": "coffee_raise_to_coffee_sip_1",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_raise_to_coffee_sip_2",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_raise_to_coffee_sip_3",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_raise_to_coffee_sip_4",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_sip",
+          "ms": 1500
+        },
+        {
+          "sprite": "coffee_sip_to_coffee_satisfied_1",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_sip_to_coffee_satisfied_2",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_sip_to_coffee_satisfied_3",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_sip_to_coffee_satisfied_4",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_satisfied",
+          "ms": 1100
+        },
+        {
+          "sprite": "coffee_satisfied_to_idle_1",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_satisfied_to_idle_2",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_satisfied_to_idle_3",
+          "ms": 50
+        },
+        {
+          "sprite": "coffee_satisfied_to_idle_4",
+          "ms": 50
+        },
+        {
+          "sprite": "idle",
+          "ms": 80
+        }
+      ]
+    },
+    "alert": {
+      "loop": false,
+      "frames": [
+        {
+          "sprite": "alert",
+          "ms": 900
+        },
+        {
+          "sprite": "idle",
+          "ms": 1
+        }
+      ]
+    },
+    "speaking": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "speak_low",
+          "ms": 100
+        },
+        {
+          "sprite": "speak_medium",
+          "ms": 90
+        },
+        {
+          "sprite": "speak_high",
+          "ms": 90
+        },
+        {
+          "sprite": "speak_medium",
+          "ms": 80
+        },
+        {
+          "sprite": "speak_low",
+          "ms": 90
+        },
+        {
+          "sprite": "idle",
+          "ms": 120
+        }
+      ]
+    },
+    "processing": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 80
+        },
+        {
+          "sprite": "idle_to_think_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_4",
+          "ms": 45
+        },
+        {
+          "sprite": "think",
+          "ms": 1850
+        },
+        {
+          "sprite": "idle_to_think_4",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_3",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_2",
+          "ms": 45
+        },
+        {
+          "sprite": "idle_to_think_1",
+          "ms": 45
+        },
+        {
+          "sprite": "idle",
+          "ms": 380
+        }
+      ]
+    },
+    "listening": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "idle",
+          "ms": 220
+        },
+        {
+          "sprite": "speak_medium",
+          "ms": 170
+        },
+        {
+          "sprite": "idle",
+          "ms": 970
+        },
+        {
+          "sprite": "blink_half",
+          "ms": 80
+        },
+        {
+          "sprite": "idle",
+          "ms": 300
+        }
+      ]
+    }
+  },
+  "audioReactive": {
+    "metric": "normalized loudness (0-1)",
+    "thresholds": [
+      {
+        "min": 0,
+        "sprite": "idle"
+      },
+      {
+        "min": 0.08,
+        "sprite": "speak_low"
+      },
+      {
+        "min": 0.3,
+        "sprite": "speak_medium"
+      },
+      {
+        "min": 0.6,
+        "sprite": "speak_high"
+      }
+    ]
+  }
+}
