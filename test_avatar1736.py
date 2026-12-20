@@ -1,6 +1,6 @@
 import random, unittest
 from unittest.mock import Mock
-from avatar import GESTURES, IdleDirector, PixelAvatar, duration, manifest, animation_sprite, source_sprite, N
+from avatar import GESTURES, IdleDirector, PixelAvatar, duration, manifest, animation_sprite, source_sprite, N, clip_spec
 
 class PhotorealAnimationTests(unittest.TestCase):
     def setUp(self):
@@ -16,7 +16,7 @@ class PhotorealAnimationTests(unittest.TestCase):
     def test_animation_sequences(self):
         m=manifest()
         for k in GESTURES:
-            self.assertIn(k,m['animations']);self.assertFalse(m['animations'][k]['loop'])
+            self.assertFalse(clip_spec(k)['loop'])
             self.assertEqual(animation_sprite(k,duration(k)+.1),'idle')
         coffee=[f['sprite'] for f in m['animations']['coffee']['frames']]
         self.assertEqual([coffee.index(k) for k in ('coffee_low','coffee_raise','coffee_sip','coffee_satisfied')],sorted(coffee.index(k) for k in ('coffee_low','coffee_raise','coffee_sip','coffee_satisfied')))

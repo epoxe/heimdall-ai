@@ -20,6 +20,7 @@ GESTURES = {
     'blink': 'Blink', 'scan_left': 'Scan port', 'scan_right': 'Scan starboard',
     'curiosity': 'Curious', 'thinking': 'Thinking', 'disappointed': 'Disappointed',
     'exasperated': 'Exasperated', 'facepalm': 'Facepalm', 'coffee': 'Coffee break',
+    'laugh': 'Laugh', 'smirk': 'Skeptical smirk', 'yawn': 'Yawn',
 }
 
 @lru_cache(maxsize=1)
@@ -40,11 +41,19 @@ def loudness_sprite(level):
 def mouth_shape(level):
     return ('idle','speak_low','speak_medium','speak_high').index(loudness_sprite(level))
 
+@lru_cache(maxsize=1)
+def extra_clips():
+    return json.loads((ASSETS/'cinematic'/'extra_clips.json').read_text(encoding='utf-8'))
+
+def clip_spec(name):
+    if name in extra_clips():return extra_clips()[name]
+    return manifest()['animations'][name]
+
 def duration(name):
-    return sum(f['ms'] for f in manifest()['animations'][name]['frames']) / 1000
+    return sum(f['ms'] for f in clip_spec(name)['frames']) / 1000
 
 def animation_sprite(name, elapsed):
-    spec = manifest()['animations'][name]; frames = spec['frames']
+    spec = clip_spec(name); frames = spec['frames']
     total = sum(f['ms'] for f in frames)
     ms = max(0, round(elapsed*1000))
     if spec['loop']: ms %= total
@@ -103,8 +112,8 @@ def visual_frame(name,size,motion=0,glitch=0):
 
 class IdleDirector:
     """Weighted idle gestures; rare actions have independent cooldowns."""
-    COMMON=('blink','scan_left','scan_right','curiosity','thinking')
-    WEIGHT=(5,2,2,1.5,1.5)
+    COMMON=('blink','scan_left','scan_right','curiosity','thinking','smirk','yawn')
+    WEIGHT=(5,2,2,1.5,1.5,1.5,.65)
     def __init__(self,rng=None):
         self.rng=rng or random.Random(); self.next_at=None; self.coffee_at=None; self.mood_at=None
         self.active=None; self.started=0.; self.last_gesture=None; self.pending=None
@@ -152,13 +161,13 @@ class PixelAvatar:
             self.size=size;self.photos.clear();self.last=None
     def preview_gesture(self,name):
         self.director.trigger(name)
-    def render(self,speaking=False,level=0,chirping=False,fallback=False,phase=0,now=None,glitching=False,crt=False,crt_seed=0,alert=False,busy=False,listening=False,viseme_track=None):
+    def render(self,speaking=False,level=0,chirping=False,fallback=False,phase=0,now=None,glitching=False,crt=False,crt_seed=0,alert=False,busy=False,listening=False,viseme_track=None,laughing=False):
         now=time.monotonic() if now is None else now
         dt=.04 if self.last_render_time is None else max(0,min(.08,now-self.last_render_time))
         self.last_render_time=now
         if alert and not self.alerting:self.alert_since=now
         self.alerting=bool(alert)
-        state='alert' if alert and now-self.alert_since<.9 else 'chirp' if chirping else 'speech' if speaking else 'busy' if busy else 'listening' if listening else 'idle'
+        state='alert' if alert and now-self.alert_since<.9 else 'laugh' if chirping and laughing and not alert else 'chirp' if chirping and not alert else 'speech' if speaking else 'busy' if busy else 'listening' if listening else 'idle'
         if state!=self.state:
             self.state=state; self.state_since=now;self.last_level=0.
             if state=='idle':
@@ -167,6 +176,7 @@ class PixelAvatar:
         elapsed=max(0,now-self.state_since)
         self.current_gesture=None
         if state in ('alert','chirp'):name='alert'
+        elif state=='laugh':name=animation_sprite('laugh',elapsed)
         elif state=='speech':
             # A short falloff keeps the status optics from snapping off on every PCM gap.
             self.last_level=max(float(level),self.last_level*.62)
@@ -183,7 +193,7 @@ class PixelAvatar:
         self.mouth_level+=(target-self.mouth_level)*(1-math.exp(-dt/tau))
         if self.mouth_level<.012:self.mouth_level=0.
         self.mouth_step=max(0,min(MOUTH_STEPS,round(self.mouth_level*MOUTH_STEPS)))
-        if speaking and viseme_track:
+        if state=='speech' and viseme_track:
             pose=cinema.track_pose(viseme_track,now)
         elif state=='speech':
             # Silence until actual cues arrive; no volume-controlled flapping.

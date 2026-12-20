@@ -1,0 +1,7 @@
+HEIMDALL 1.8.7 — Expressions and telemetry
+Requires 1.8.6 Idle Animation release (use the full archive for older versions).
+Close HEIMDALL, extract all files over the application folder, then run Launch.bat.
+For compiled EXE installations, rebuild using Build_EXE.bat.
+New preview options: Laugh, Skeptical smirk and Yawn. The laugh follows the existing audio effect; the other two play randomly at idle.
+New flight commentary: gear, touchdown/liftoff, coupled/decoupled, G-safe and master mode.
+No extra voice model downloads, settings resets, or additional runtime dependencies.

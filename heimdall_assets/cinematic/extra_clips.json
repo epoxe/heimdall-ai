@@ -1,0 +1,477 @@
+{
+  "laugh": {
+    "loop": false,
+    "frames": [
+      {
+        "sprite": "idle",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smile_2",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smile_5",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smile_9",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_7",
+        "ms": 34
+      },
+      {
+        "sprite": "x_laugh_open",
+        "ms": 200
+      },
+      {
+        "sprite": "x_smile_laugh_open_4",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_2",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_9",
+        "ms": 34
+      },
+      {
+        "sprite": "x_laugh_open",
+        "ms": 100
+      },
+      {
+        "sprite": "x_smile_laugh_open_4",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smile_laugh_open_3",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_8",
+        "ms": 33
+      },
+      {
+        "sprite": "x_laugh_open",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile_laugh_open_9",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_3",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile_laugh_open_1",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_6",
+        "ms": 33
+      },
+      {
+        "sprite": "x_laugh_open",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smile_laugh_open_6",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_2",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 66
+      },
+      {
+        "sprite": "x_smile_laugh_open_3",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile_laugh_open_8",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_9",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_7",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 100
+      },
+      {
+        "sprite": "x_smile_laugh_open_4",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_8",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_9",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile_laugh_open_6",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_1",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile_laugh_open_1",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_5",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_9",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smile_laugh_open_5",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smile_laugh_open_1",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_5",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile_laugh_open_8",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_7",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_4",
+        "ms": 34
+      },
+      {
+        "sprite": "x_smile_laugh_open_1",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smile_laugh_open_1",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_4",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smile_laugh_open_3",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smile_laugh_open_1",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_7",
+        "ms": 33
+      },
+      {
+        "sprite": "x_smile_laugh_open_8",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smile",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smile_9",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smile_8",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smile_6",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smile_4",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smile_2",
+        "ms": 33
+      },
+      {
+        "sprite": "idle",
+        "ms": 33
+      }
+    ]
+  },
+  "smirk": {
+    "loop": false,
+    "frames": [
+      {
+        "sprite": "idle",
+        "ms": 67
+      },
+      {
+        "sprite": "x_idle_smirk_1",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_2",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smirk_3",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_4",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smirk_5",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_7",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_8",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smirk_9",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_11",
+        "ms": 67
+      },
+      {
+        "sprite": "x_smirk",
+        "ms": 1511
+      },
+      {
+        "sprite": "x_idle_smirk_11",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smirk_10",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_9",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smirk_8",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_7",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smirk_6",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_5",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_4",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smirk_3",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_smirk_2",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_smirk_1",
+        "ms": 67
+      },
+      {
+        "sprite": "idle",
+        "ms": 34
+      }
+    ]
+  },
+  "yawn": {
+    "loop": false,
+    "frames": [
+      {
+        "sprite": "idle",
+        "ms": 100
+      },
+      {
+        "sprite": "x_idle_yawn_1",
+        "ms": 67
+      },
+      {
+        "sprite": "x_idle_yawn_2",
+        "ms": 66
+      },
+      {
+        "sprite": "x_idle_yawn_3",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_yawn_4",
+        "ms": 66
+      },
+      {
+        "sprite": "x_idle_yawn_5",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_yawn_6",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_yawn_7",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_yawn_8",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_yawn_9",
+        "ms": 66
+      },
+      {
+        "sprite": "x_idle_yawn_10",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_yawn_11",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_yawn_12",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_yawn_13",
+        "ms": 67
+      },
+      {
+        "sprite": "x_idle_yawn_14",
+        "ms": 67
+      },
+      {
+        "sprite": "x_yawn",
+        "ms": 1966
+      },
+      {
+        "sprite": "x_idle_yawn_14",
+        "ms": 67
+      },
+      {
+        "sprite": "x_idle_yawn_13",
+        "ms": 67
+      },
+      {
+        "sprite": "x_idle_yawn_12",
+        "ms": 66
+      },
+      {
+        "sprite": "x_idle_yawn_11",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_yawn_10",
+        "ms": 66
+      },
+      {
+        "sprite": "x_idle_yawn_9",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_yawn_8",
+        "ms": 66
+      },
+      {
+        "sprite": "x_idle_yawn_7",
+        "ms": 34
+      },
+      {
+        "sprite": "x_idle_yawn_6",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_yawn_5",
+        "ms": 67
+      },
+      {
+        "sprite": "x_idle_yawn_4",
+        "ms": 33
+      },
+      {
+        "sprite": "x_idle_yawn_3",
+        "ms": 67
+      },
+      {
+        "sprite": "x_idle_yawn_2",
+        "ms": 66
+      },
+      {
+        "sprite": "x_idle_yawn_1",
+        "ms": 67
+      },
+      {
+        "sprite": "idle",
+        "ms": 100
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-# HEIMDALL 1.8.5 beta — NorseLine Fleet Intelligence
+# HEIMDALL 1.8.7 beta — NorseLine Fleet Intelligence
 
 A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function prototype.
 
@@ -10,6 +10,14 @@ A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function pro
 5. Say “Heimdall, status report”, or hold your existing push-to-talk key (Left Alt by default), speak, and release.
 
 For a fresh Windows installation: install Python 3.11 x64, extract, run Install.bat, then Launch.bat. Install_Radio.bat and the other optional voice installers are unchanged. Build_EXE.bat creates a one-file Windows executable; this archive contains source and build scripts, not a precompiled executable.
+
+## 1.8.7 — Expressive Heimdall and cockpit reactions
+- Three new cinematic gestures: a laugh timed to the existing 2.63-second laugh effect, skeptical smirk and yawn. Smirk and yawn are random idle gestures; laugh plays with the existing humorous sound or can be previewed silently. All three are accessible from the portrait right-click menu. Independent rotating Bifröst and fixed character framing are preserved.
+- Five new local telemetry reaction categories: landing gear fully deployed/retracted, touchdown/liftoff, coupled/decoupled IFCS, G-safe enabled/disabled, and NAV/SCM/Stealth master mode selection. They require actual observed, settled transitions in the bundled 5.0.4 SDK fields, an identified powered spaceship and pilot seat. No startup guesses, no repeated chatter, no game inputs, no extra requests to ChatGPT. Existing Flight banter toggle controls them; professional mode keeps them factual.
+- A per-category 35-second cooldown and 12-second global spacing, short expiry, and combat/medical/alert suppression keep the commentary from crowding normal operations. No new runtime dependencies.
+
+## 1.8.6 — Idle animation and coffee repair
+Passive wake-word microphone monitoring no longer holds the portrait in LISTENING. Its existing randomized idle gestures and coffee breaks now run in wake-word and Both modes. Active push-to-talk, the wake-command window, processing, speech and alerts still take priority. Right-clicking the portrait can preview any gesture while passively monitoring. No changes to microphone capture, wake recognition, speech settings, or gesture timing.
 
 ## 1.8.5 — New-install audio defaults
 Fresh settings files start with Kokoro / Lewis (UK), pace 0.90, bass resonance 0.38, Gaming profile, CPU processing and a 350 ms speech lead-in. Slider values are approximated from the requested screenshot. Existing settings and the separate World-Weary preset are not reset or changed.

@@ -6,6 +6,7 @@ from spending import Spending
 from tactical import Tactical, diagnostic as tactical_diagnostic
 from engagement import Engagement, STRESS_THRESHOLD
 from sdk_events import Awareness
+from flight_reactions import FlightReactions
 from roasts import RoastClock, active_game
 from radio_tracks import RadioCommentClock
 from rsi_news import NewsService
@@ -76,12 +77,12 @@ class App:
         self.armed=bool(self.cfg['controls_enabled']); self.telemetry=Telemetry(HOME/self.cfg['telemetry_descriptor'],self.cfg); self.telemetry.start()
         self.voice_mode=self.cfg.get('voice_mode','Both'); self.voice_mode=self.voice_mode if self.voice_mode in ('Both','Push-to-talk','Wake word') else 'Both'; self.mic_error=None
         self.volume=volume_scale(self.cfg.get('voice_volume',1.0)); self.volume_save_job=None
-        self.laugh_sounds=bool(self.cfg.get('laugh_sounds',True)); self.command_chirps=bool(self.cfg.get('command_chirps',True)); self.chirp_failed=False; self.chirping=False; self.ptt_active=False; self.wake_pending=False; self.last_voice_activity=0
-        self.situation=Advisory(); self.plan=None; self.levels=[0.0]*48; self.audio_at=0; self.speaking=False; self.avatar_pcm=(0.0,0.0); self.avatar_lipsync=None; self.alert_lipsync=None; self.avatar_neural=False; self.voice_fault=False; self.phase=0; self.mode=self.cfg.get('personality','Maximum sarcasm'); self.timers=[]; self.recording=False
+        self.laugh_sounds=bool(self.cfg.get('laugh_sounds',True)); self.command_chirps=bool(self.cfg.get('command_chirps',True)); self.chirp_failed=False; self.chirping=False; self.chirp_kind=None; self.ptt_active=False; self.wake_pending=False; self.last_voice_activity=0
+        self.situation=Advisory(); self.flight_reactions=FlightReactions(); self.plan=None; self.levels=[0.0]*48; self.audio_at=0; self.speaking=False; self.avatar_pcm=(0.0,0.0); self.avatar_lipsync=None; self.alert_lipsync=None; self.avatar_neural=False; self.voice_fault=False; self.phase=0; self.mode=self.cfg.get('personality','Maximum sarcasm'); self.timers=[]; self.recording=False
         self.radio_comment_clock=RadioCommentClock()
         self.news=NewsService(HOME/'rsi_news_seen.json')
         self.radio=Radio(self.cfg.get('radio_volume',35),self.radio_duck,lambda msg:self.events.put(('log','HCN // '+msg)))
-        root.title('NORSELINE | HEIMDALL v1.8.5-beta')
+        root.title('NORSELINE | HEIMDALL v1.8.7-beta')
         from title_theme import install
         install(root)
         root.geometry(f'{min(1160,root.winfo_screenwidth()-20)}x{min(880,root.winfo_screenheight()-90)}'); root.minsize(880,650); root.configure(bg=BG)
@@ -126,7 +127,7 @@ class App:
         label(mast,'NORSELINE',bg=PLATE,font=(ui_face,23,'bold'),fg=TEXT).pack(side='left')
         label(mast,'FLEET INTELLIGENCE',bg=PLATE,font=(ui_face,11,'bold'),fg=ACCENT).pack(side='left',padx=(12,0))
         button(mast,'SETTINGS',self.show_settings).pack(side='right',padx=(10,0))
-        label(mast,'REV 1.8.5',bg=PLATE,fg=MUTED,font=(face,10)).pack(side='right')
+        label(mast,'REV 1.8.7',bg=PLATE,fg=MUTED,font=(face,10)).pack(side='right')
         rail(shell,6).pack(fill='x')
         hero=tk.Frame(shell,bg=LINE,padx=1,pady=1);hero.pack(fill='x',pady=(7,0))
         hero.columnconfigure(1,weight=1)
@@ -141,7 +142,7 @@ class App:
         for gesture,caption in GESTURES.items():
             avatar_menu.add_command(label='Preview '+caption,command=lambda g=gesture:self.avatar.preview_gesture(g))
         def preview_avatar(event):
-            if not (self.speaking or self.chirping or self.alert_active.is_set() or self.busy.is_set() or self.recording):
+            if self.can_preview_avatar():
                 try:avatar_menu.tk_popup(event.x_root,event.y_root)
                 finally:avatar_menu.grab_release()
         avatar_canvas.bind('<Button-3>',preview_avatar)
@@ -576,6 +577,13 @@ class App:
         try:
             tmp=CONFIG.with_suffix(".tmp"); tmp.write_text(json.dumps(self.cfg,indent=2),encoding="utf-8"); tmp.replace(CONFIG)
         except OSError as e: self.events.put(("log","Could not save display settings: "+str(e)))
+    def avatar_command_listening(self):
+        # The microphone remains open in wake-word mode. Only an actual
+        # push-to-talk or opened wake-command window should interrupt idle art.
+        return bool(self.recording and (self.ptt_active or self.wake_pending))
+    def can_preview_avatar(self):
+        return not (self.speaking or self.chirping or self.alert_active.is_set()
+                    or self.busy.is_set() or self.avatar_command_listening())
     def draw_wave(self):
         self.phase+=.22; w=self.wave.winfo_width(); h=self.wave.winfo_height(); self.wave.delete('all')
         warning=self.alert_active.is_set()
@@ -601,8 +609,10 @@ class App:
         if effect:seed=int(now*15)
         self.crt_screens.update(self.crt_enabled,self.phase,seed)
         level,at=self.alert_pcm if warning else self.avatar_pcm
-        self.avatar.render(speaking=warning or self.speaking,level=level if time.monotonic()-at<.20 else 0,chirping=self.chirping,fallback=(warning and self.alert_fallback) or (self.speaking and not self.avatar_neural),phase=self.phase,alert=warning,glitching=False,crt=False,crt_seed=0,busy=self.busy.is_set(),listening=self.recording,viseme_track=getattr(self,'alert_lipsync',None) if warning else getattr(self,'avatar_lipsync',None))
-        avatar_state='ALERT' if warning else 'TRANSMIT' if self.speaking or self.chirping else 'PROCESSING' if self.busy.is_set() else 'LISTENING' if self.recording else 'STANDBY'
+        command_listening=self.avatar_command_listening()
+        laughing=self.chirping and getattr(self,'chirp_kind',None)=='laugh'
+        self.avatar.render(speaking=warning or self.speaking,level=level if time.monotonic()-at<.20 else 0,chirping=self.chirping,fallback=(warning and self.alert_fallback) or (self.speaking and not self.avatar_neural),phase=self.phase,alert=warning,glitching=False,crt=False,crt_seed=0,busy=self.busy.is_set(),listening=command_listening,laughing=laughing,viseme_track=getattr(self,'alert_lipsync',None) if warning else getattr(self,'avatar_lipsync',None))
+        avatar_state='ALERT' if warning else 'LAUGHING' if laughing else 'TRANSMIT' if self.speaking or self.chirping else 'PROCESSING' if self.busy.is_set() else 'LISTENING' if command_listening else 'STANDBY'
         if avatar_state=='STANDBY' and self.avatar.current_gesture:
             avatar_state=GESTURES[self.avatar.current_gesture].upper()
         state_text='AVATAR  /  '+avatar_state
@@ -840,6 +850,8 @@ class App:
         snap,mission_updates,mission_connection=self.telemetry.snapshot_with_missions()
         if not hasattr(self,"sdk_awareness"):self.sdk_awareness=Awareness()
         sdk_events=self.telemetry.drain_events()
+        if not hasattr(self,"flight_reactions"):self.flight_reactions=FlightReactions()
+        if any(e.get("type") in ("GAME_EVENT_TYPE_ACTOR_ENTER_SEAT","GAME_EVENT_TYPE_ACTOR_LEAVE_SEAT","GAME_EVENT_TYPE_ACTOR_DEAD","GAME_EVENT_TYPE_ACTOR_RESPAWN","GAME_EVENT_TYPE_ACTOR_SPAWN") for e in sdk_events):self.flight_reactions.reset()
         if any(e.get("type") in ("GAME_EVENT_TYPE_ACTOR_ENTER_SEAT","GAME_EVENT_TYPE_ACTOR_LEAVE_SEAT","GAME_EVENT_TYPE_ACTOR_DEAD","GAME_EVENT_TYPE_ACTOR_RESPAWN") for e in sdk_events):self.flight_log.seat_transition();self.tactical.seat_transition();self.action_verifier.clear()
         self.telem.set((link_status(snap).replace('LIVE |','5.0 |',1)+' | '+self.telemetry.auth_mode) if snap else self.telemetry.status[:135])
         verifier=getattr(self,'action_verifier',None)
@@ -905,6 +917,11 @@ class App:
         reminder=self.needs.update(snap,self.cfg,quiet and not damage and time.monotonic()>=self.flight.quiet_until)
         if reminder:self.jobs.put(('announce',reminder));quiet=False
         if restricted:quiet=False
+        config_reaction=self.flight_reactions.update(snap,self.telemetry.connection_generation,
+            ready=quiet and self.alarms.empty() and time.monotonic()>=self.flight.quiet_until,
+            enabled=self.cfg.get('flight_banter',True),danger=bool(warnings or damage or restricted or self.combat_active or self.sdk_awareness.downed),
+            professional=self.mode=='Professional' or not self.cfg.get('roast_banter',True))
+        if config_reaction:self.jobs.put(('announce',config_reaction));quiet=False
         remark=self.flight.update(snap,quiet and not reminder and self.cfg.get('flight_banter',True),bool(damage),self.mode=='Professional',roast=self.cfg.get('roast_banter',True))
         if remark:
             if isinstance(remark[1],Cue):self.submit_banter(remark[1],snap)
@@ -1055,11 +1072,11 @@ class App:
         if stopped():return
         lane=lane_for(self)
         if not lane.try_normal(self,effect=True):return
-        self.chirping=True
+        self.chirp_kind=kind;self.chirping=True
         try:play_chirp(self.volume,kind=kind,stop=stopped)
         except Exception as e:
             self.chirp_failed=True;self.events.put(('log','Sound effects unavailable for this session: '+str(e)))
-        finally:self.chirping=False;lane.release(self,'effect')
+        finally:self.chirping=False;self.chirp_kind=None;lane.release(self,'effect')
     def refill_thoughts(self):
         # Never wait on generation from the telemetry or playback threads.
         while not self.stop.wait(5):
