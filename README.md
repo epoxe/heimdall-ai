@@ -3,7 +3,7 @@
 A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function prototype.
 
 ## Fresh Install (recommended)
-For a fresh Windows installation: install Python 3.11 x64, extract, run Install.bat, then Launch.bat. Install_Radio.bat and the other optional voice installers are unchanged. Build_EXE.bat creates a one-file Windows executable; this archive contains source and build scripts, not a precompiled executable.
+For a fresh Windows installation: install Python 3.11 x64, extract, run Install.bat, then Launch.bat. VLC x64 is required for radio function to work. Build_EXE.bat creates a one-file Windows executable (optional); this archive contains source and build scripts, not a precompiled executable.
 
 ## Upgrade 
 1. Quit HEIMDALL (or WRAITH if still upgrading), including any running compiled EXE.
