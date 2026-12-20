@@ -100,8 +100,6 @@ class RemoteVoice(NeuralVoice):
     def synthesize(self,text,length,**mood):
         return self.service.synthesize(self.key,self.config,text,length,stop=self.stop,**mood)
     def speak(self,text,*args,**kwargs):
-        from tts_performance import chunks
         self.stop=kwargs.get('stop')
-        for part in chunks(text):
-            if self.stop and self.stop.is_set():break
-            super().speak(part,*args,**kwargs)
+        try:return super().speak(text,*args,**kwargs)
+        finally:self.stop=None

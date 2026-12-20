@@ -81,7 +81,7 @@ class App:
         self.radio_comment_clock=RadioCommentClock()
         self.news=NewsService(HOME/'rsi_news_seen.json')
         self.radio=Radio(self.cfg.get('radio_volume',35),self.radio_duck,lambda msg:self.events.put(('log','HCN // '+msg)))
-        root.title('NORSELINE | HEIMDALL v1.8.3-beta')
+        root.title('NORSELINE | HEIMDALL v1.8.5-beta')
         from title_theme import install
         install(root)
         root.geometry(f'{min(1160,root.winfo_screenwidth()-20)}x{min(880,root.winfo_screenheight()-90)}'); root.minsize(880,650); root.configure(bg=BG)
@@ -126,7 +126,7 @@ class App:
         label(mast,'NORSELINE',bg=PLATE,font=(ui_face,23,'bold'),fg=TEXT).pack(side='left')
         label(mast,'FLEET INTELLIGENCE',bg=PLATE,font=(ui_face,11,'bold'),fg=ACCENT).pack(side='left',padx=(12,0))
         button(mast,'SETTINGS',self.show_settings).pack(side='right',padx=(10,0))
-        label(mast,'REV 1.8.3',bg=PLATE,fg=MUTED,font=(face,10)).pack(side='right')
+        label(mast,'REV 1.8.5',bg=PLATE,fg=MUTED,font=(face,10)).pack(side='right')
         rail(shell,6).pack(fill='x')
         hero=tk.Frame(shell,bg=LINE,padx=1,pady=1);hero.pack(fill='x',pady=(7,0))
         hero.columnconfigure(1,weight=1)

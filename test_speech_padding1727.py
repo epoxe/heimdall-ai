@@ -53,15 +53,69 @@ class PlaybackPaddingTests(unittest.TestCase):
         with patch.dict('sys.modules',{'sounddevice':self.sd}):
             self.v.speak('Test',stop=stop)
         self.sd.RawOutputStream.assert_not_called();self.v.synthesize.assert_not_called()
-    def test_remote_each_sentence_protected(self):
+    def test_remote_multi_sentence_is_one_natural_utterance(self):
         service=Mock();service.synthesize.return_value=(self.pcm,self.rate)
         v=RemoteVoice(service,'kokoro',dict(self.v.config))
         with patch.dict('sys.modules',{'sounddevice':self.sd}):
             v.speak('One sentence. Another sentence.')
-        self.assertEqual(service.synthesize.call_count,2)
-        self.assertEqual(self.sd.RawOutputStream.call_count,2)
+        self.assertEqual(service.synthesize.call_count,1)
+        self.assertEqual(service.synthesize.call_args.args[2],'One sentence. Another sentence.')
+        self.assertEqual(self.sd.RawOutputStream.call_count,1)
         one=bytes(round(self.rate*.350)*2)+self.pcm+bytes(round(self.rate*.120)*2)
-        self.assertEqual(self.recorded(),one+one)
+        self.assertEqual(self.recorded(),one)
+    def test_long_reply_prefetch_and_single_stream(self):
+        first='First sentence '+('word '*40).strip()+'.'
+        second='Second section '+('word '*40).strip()+'.'
+        third='Last section '+('word '*40).strip()+'.'
+        started=threading.Event();write_started=threading.Event()
+        def synth(key,cfg,text,length,**kwargs):
+            if text==second:
+                started.set()
+                self.assertTrue(write_started.wait(2))
+            return self.pcm,self.rate
+        service=Mock();service.synthesize.side_effect=synth
+        v=RemoteVoice(service,'kokoro',dict(self.v.config))
+        def write(_):
+            self.assertTrue(started.wait(2))
+            write_started.set()
+        self.stream.write.side_effect=write
+        with patch.dict('sys.modules',{'sounddevice':self.sd}):
+            v.speak(' '.join((first,second,third)))
+        self.assertEqual([c.args[2] for c in service.synthesize.call_args_list],[first,second,third])
+        self.sd.RawOutputStream.assert_called_once()
+        self.assertEqual(self.recorded(),bytes(round(self.rate*.35)*2)+self.pcm*3+bytes(round(self.rate*.12)*2))
+    def test_cancel_long_response_stops_prefetch_and_aborts_stream(self):
+        stop=threading.Event();started=threading.Event()
+        first='First '+('word '*42).strip()+'.'
+        second='Second '+('word '*42).strip()+'.'
+        def synth(key,cfg,text,length,**kwargs):
+            if text==second:
+                started.set()
+                self.assertTrue(kwargs['stop'].wait(2))
+                return b'',self.rate
+            return self.pcm,self.rate
+        service=Mock();service.synthesize.side_effect=synth
+        v=RemoteVoice(service,'kokoro',dict(self.v.config))
+        def write(_):
+            self.assertTrue(started.wait(2))
+            stop.set()
+        self.stream.write.side_effect=write
+        on_pcm=Mock()
+        with patch.dict('sys.modules',{'sounddevice':self.sd}):
+            v.speak(first+' '+second,stop=stop,on_pcm=on_pcm)
+        self.stream.abort.assert_called_once()
+        on_pcm.assert_called_once_with(b'')
+        self.assertIsNone(v.stop)
+    def test_remote_two_sentences_one_lip_sync_pass(self):
+        service=Mock();service.synthesize.return_value=(self.pcm,self.rate)
+        v=RemoteVoice(service,'kokoro',dict(self.v.config))
+        callback=Mock();cues=((0,.6,'A'),)
+        with patch.dict('sys.modules',{'sounddevice':self.sd}),patch('lip_sync.analyze',return_value=cues) as analyze:
+            v.speak('First. Second.',on_visemes=callback)
+        analyze.assert_called_once()
+        self.assertEqual(analyze.call_args.args[2],'First. Second.')
+        self.assertEqual(callback.call_count,2)
+        self.assertEqual(callback.call_args.args,((),0.))
     def test_protected_onset_does_not_fault(self):
         fx=VoiceFX();fx.wait=0
         samples=struct.pack('<16000h',*([12345,-12345]*8000))

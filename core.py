@@ -5,8 +5,14 @@ from voice_fx import WORLD_WEARY_DEFAULTS
 
 DEFAULT = {'rsi_news':True, 'radio_volume':35, 'radio_commentary':True, 'laugh_sounds':True, 'mission_commentary':True, 'roast_banter':True, 'existential_drift':True, 'wake_words':['heimdall','heim doll','heim dal','heim dale','heimdahl','computer'], 'voice_mode':'Both', 'mic_device':None, 'ptt_vk':164, 'plan_model':'auto', 'tts_profile':'Gaming', 'tts_device':'CPU', 'voice_engine_migrated':True, 'speech_lead_ms':350, 'voice_volume':1.0, 'command_chirps':True, 'normal_voice_speed_migrated':True, 'voice_index':0, 'rate':175, 'direct_actions':True, 'controls_enabled':True, 'controls_default_on_migrated':True, 'control_editor_version':1, 'control_aliases':{}, 'vision_enabled':False, 'web_search':False, 'bindings':{'toggle landing gear':'n','toggle lights':'l','flight ready':'r','open mobi glass':'f1','open star map':'f2','request landing':'altleft+n','switch master mode':'b@0.65'}, 'telemetry_descriptor':'sc_official_5_0.desc', 'telemetry_auth_header':'authorization', 'telemetry_auth_bearer':True, **WORLD_WEARY_DEFAULTS, 'world_weary_migrated':True}
 
+# New installations use the NorseLine audio selections. Keep the older
+# World-Weary preset and migrations intact for existing installations.
+NEW_INSTALL_AUDIO = {'voice_engine':'kokoro','kokoro_voice':'bm_lewis',
+    'neural_length_scale':.90,'voice_bass':.38,'tts_profile':'Gaming',
+    'tts_device':'CPU','speech_lead_ms':350}
+
 def load_config(path):
-    if not path.exists(): path.write_text(json.dumps(DEFAULT,indent=2),encoding='utf-8')
+    if not path.exists(): path.write_text(json.dumps(DEFAULT | NEW_INSTALL_AUDIO,indent=2),encoding='utf-8')
     saved=json.loads(path.read_text(encoding='utf-8'))
     # One-time upgrade from old default-off releases. Preserve all other
     # preferences; a later explicit controls_enabled=false remains respected.

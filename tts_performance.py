@@ -18,8 +18,24 @@ def configure_worker(profile):
             try:os.nice(5 if profile=='Gaming' else 0)
             except OSError:pass
 
-def chunks(text):
-    return [s.strip() for s in re.split(r'(?<=[.!?])\s+',text) if s.strip()]
+def chunks(text,limit=240):
+    """Keep conversational sentences together; bound synthesis for long replies."""
+    text=str(text).strip()
+    if not text:return []
+    sentences=re.split(r'(?<=[.!?])\s+',text)
+    result=[]; current=''
+    for sentence in sentences:
+        if current and len(current)+1+len(sentence)>limit:
+            result.append(current);current=''
+        # Break unusually long sentences only when necessary, at word boundaries.
+        while len(sentence)>limit:
+            cut=sentence.rfind(' ',0,limit+1)
+            if cut<=0:cut=limit
+            result.append(sentence[:cut].strip())
+            sentence=sentence[cut:].strip()
+        if sentence:current=(current+' '+sentence).strip()
+    if current:result.append(current)
+    return result
 
 def worker(conn,home,profile):
     configure_worker(profile)

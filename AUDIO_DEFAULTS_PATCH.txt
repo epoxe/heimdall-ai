@@ -1,0 +1,6 @@
+HEIMDALL 1.8.5 — New-install audio defaults
+Requires the 1.8.4 Natural Speech release (use the full archive for older versions).
+Close HEIMDALL, extract these files over the existing application folder, and run Launch.bat.
+For a compiled EXE, run Build_EXE.bat again.
+Fresh settings: Kokoro, Lewis (UK), pace 0.90, bass 0.38, Gaming, CPU, 350 ms lead-in.
+Existing saved audio selections are preserved. Do not delete settings to apply this update.

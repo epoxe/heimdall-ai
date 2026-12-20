@@ -54,13 +54,15 @@ class NeuralVoice:
                 return audio.readframes(audio.getnframes()),audio.getframerate()
     def speak(self, text, get_volume=lambda:1.0, on_pcm=None, on_glitch=None, stop=None, excited=False, combat=False, critical=False,on_visemes=None):
         import sounddevice as sd
+        from concurrent.futures import ThreadPoolExecutor, TimeoutError
+        from tts_performance import chunks
         depth=self.config.get('voice_depth','Deep')
         profile=self.config.get('robot_voice','Tactical')
         subtle=profile==WORLD_WEARY
         glitches=bool(self.config.get('voice_glitches',True)) and not (subtle and (combat or critical))
         self.fx.corruption=self.config.get("sim_corruption",0) if self.config.get("simulate_corruption",True) else 0
         length=utterance_length(self.config,excited,combat,critical)
-        try:
+        def prepare(text):
             if stop is not None and stop.is_set():return
             pcm,rate=self.synthesize(text,length,excited=excited,combat=combat,critical=critical)
             if stop is not None and stop.is_set():return
@@ -76,7 +78,7 @@ class NeuralVoice:
                     low+=alpha*(v-low)
                     out.append(round(max(-32768,min(32767,(v+bass*low)/(1+bass*.3)))))
                 return struct.pack('<%dh'%len(out),*out)
-            # Render the sentence's DSP before opening the output device.
+            # Render the section's DSP before opening the output device.
             # Do not make the audio callback wait for pitch/filter processing.
             prepared=[]
             for chunk,fault in self.fx.blocks(pcm,rate,depth,glitches,protect_start=.45,subtle=subtle):
@@ -92,6 +94,18 @@ class NeuralVoice:
                     cues=analyze(b''.join(chunk for chunk,_ in prepared),rate,text,critical=critical,stop=stop)
                 except Exception:cues=()
                 if stop is not None and stop.is_set():return
+            return prepared,rate,cues
+        pool=None; pending=None
+        try:
+            parts=chunks(text)
+            if not parts:return
+            first=prepare(parts[0])
+            if first is None:return
+            prepared,rate,cues=first
+            # Only long responses need a background render. At most one section
+            # is prepared ahead; ordinary multi-sentence replies are one pass.
+            if len(parts)>1:
+                pool=ThreadPoolExecutor(max_workers=1,thread_name_prefix='speech-prefetch')
             # Import/initialize the volume scaler before opening the device too.
             apply_volume(b'\x00\x00',.5)
             with sd.RawOutputStream(samplerate=rate,channels=1,dtype='int16',latency='high') as stream:
@@ -99,24 +113,43 @@ class NeuralVoice:
                     if stop is not None and stop.is_set():
                         stream.abort();return True
                     return False
+                if cancelled():return
+                if pool is not None:pending=pool.submit(prepare,parts[1])
                 # Padding must bypass all effects, otherwise harmless silence
                 # could become a fault or tone. Do not call on_pcm for padding.
                 for block in silence_blocks(rate,lead_ms(self.config.get('speech_lead_ms'))):
                     if cancelled():return
                     stream.write(block)
-                if on_visemes is not None:
-                    try:on_visemes(cues,max(0.,float(getattr(stream,'latency',0.) or 0.)))
-                    except (TypeError,ValueError):on_visemes(cues,0.)
-                for chunk,fault in prepared:
+                for index in range(len(parts)):
                     if cancelled():return
-                    scaled=apply_volume(chunk,get_volume())
-                    if on_pcm is not None:on_pcm(scaled)
-                    if on_glitch is not None:on_glitch(fault)
-                    stream.write(scaled)
+                    if on_visemes is not None:
+                        try:on_visemes(cues,max(0.,float(getattr(stream,'latency',0.) or 0.)))
+                        except (TypeError,ValueError):on_visemes(cues,0.)
+                    for chunk,fault in prepared:
+                        if cancelled():return
+                        scaled=apply_volume(chunk,get_volume())
+                        if on_pcm is not None:on_pcm(scaled)
+                        if on_glitch is not None:on_glitch(fault)
+                        stream.write(scaled)
+                    if pending is None:break
+                    # In the usual case synthesis finishes during the preceding
+                    # audio. On slow machines, keep cancellation responsive.
+                    while True:
+                        if cancelled():return
+                        try:section=pending.result(timeout=.05);break
+                        except TimeoutError:
+                            if pending.done():raise
+                    if cancelled() or section is None:return
+                    prepared,next_rate,cues=section
+                    if next_rate!=rate:raise ValueError('Speech sample rate changed during playback')
+                    pending=pool.submit(prepare,parts[index+2]) if index+2<len(parts) else None
                 for block in silence_blocks(rate,TAIL_MS):
                     if cancelled():return
                     stream.write(block)
         finally:
+            if pool is not None:
+                if pending is not None:pending.cancel()
+                pool.shutdown(wait=True,cancel_futures=True)
             if on_visemes is not None:on_visemes((),0.)
             if on_pcm is not None: on_pcm(b'')
             if on_glitch is not None: on_glitch(False)

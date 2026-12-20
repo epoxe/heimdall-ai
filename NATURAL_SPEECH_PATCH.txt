@@ -1,0 +1,9 @@
+HEIMDALL 1.8.4 — Natural Speech
+Requires 1.8.3 HCN Metadata release (use the full archive for older versions).
+1. Close HEIMDALL completely.
+2. Extract all patch files over the root of the existing application.
+3. Run Launch.bat. For compiled EXE installations run Build_EXE.bat first.
+No new dependencies, settings reset, or avatar files are required.
+Short responses now play as one utterance, with natural punctuation pauses.
+Longer responses prepare the next section while the current one plays.
+Speaker warm-up and end padding occur only once per response.

@@ -1,4 +1,4 @@
-# HEIMDALL 1.8.3 beta — NorseLine Fleet Intelligence
+# HEIMDALL 1.8.5 beta — NorseLine Fleet Intelligence
 
 A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function prototype.
 
@@ -10,6 +10,14 @@ A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function pro
 5. Say “Heimdall, status report”, or hold your existing push-to-talk key (Left Alt by default), speak, and release.
 
 For a fresh Windows installation: install Python 3.11 x64, extract, run Install.bat, then Launch.bat. Install_Radio.bat and the other optional voice installers are unchanged. Build_EXE.bat creates a one-file Windows executable; this archive contains source and build scripts, not a precompiled executable.
+
+## 1.8.5 — New-install audio defaults
+Fresh settings files start with Kokoro / Lewis (UK), pace 0.90, bass resonance 0.38, Gaming profile, CPU processing and a 350 ms speech lead-in. Slider values are approximated from the requested screenshot. Existing settings and the separate World-Weary preset are not reset or changed.
+
+## 1.8.4 — Natural speech
+- Short multi-sentence responses are synthesized as one utterance, allowing the voice engine to handle punctuation and natural pauses without re-running synthesis, lip sync and audio startup between sentences.
+- Longer responses are grouped into bounded sections, with the next section prepared during playback. One continuous audio output stream applies speaker-protection silence only at the beginning and end of the complete response. Slow synthesis may still cause an occasional wait between long sections.
+- Voice settings, lip-sync analysis, volume, urgent interruptions, push-to-talk and other features remain unchanged. No new dependencies or settings.
 
 ## 1.8.3 — HCN Now Playing repair
 The old build depended exclusively on VLC's ICY metadata, which may not be present. This release polls the same official public JSON endpoint as HCN's current web receiver every 15 seconds, starting immediately when the selected channel is on air. It also supports the public network-board feed and retains VLC metadata as a fallback. The worker is independent of playback/volume controls, and discards old station replies after channel switches or stops. The Beats station uses HCN's internal music ID. Artist and title are taken from structured fields, not guessed. Existing track commentary and cooldowns remain unchanged.

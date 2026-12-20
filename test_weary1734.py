@@ -2,7 +2,7 @@ import json, tempfile, unittest, random, struct
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
-from core import load_config, DEFAULT
+from core import load_config, DEFAULT, NEW_INSTALL_AUDIO
 from voice_fx import VoiceFX, RobotFX, TransmissionFX, WORLD_WEARY, WORLD_WEARY_DEFAULTS, pitch_ratio
 from neural_voice import utterance_length
 from ship_alerts import play_warning
@@ -12,8 +12,23 @@ class WorldWearyTests(unittest.TestCase):
     def test_new_install_default(self):
         with tempfile.TemporaryDirectory() as d:
             c=load_config(Path(d)/'settings.json')
-            self.assertEqual({k:c[k] for k in WORLD_WEARY_DEFAULTS},WORLD_WEARY_DEFAULTS)
+            self.assertEqual({k:c[k] for k in WORLD_WEARY_DEFAULTS},WORLD_WEARY_DEFAULTS | {k:v for k,v in NEW_INSTALL_AUDIO.items() if k in WORLD_WEARY_DEFAULTS})
+            self.assertEqual({k:c[k] for k in NEW_INSTALL_AUDIO}, {
+                'voice_engine':'kokoro','kokoro_voice':'bm_lewis','neural_length_scale':.90,
+                'voice_bass':.38,'tts_profile':'Gaming','tts_device':'CPU','speech_lead_ms':350})
             self.assertTrue(c['world_weary_migrated'])
+    def test_existing_audio_defaults_not_overwritten(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'settings.json'
+            load_config(p)
+            saved=json.loads(p.read_text())
+            custom={'voice_engine':'neural','kokoro_voice':'bm_george','neural_length_scale':1.13,
+                    'voice_bass':.12,'tts_profile':'Balanced','tts_device':'GPU','speech_lead_ms':600}
+            saved.update(custom)
+            p.write_text(json.dumps(saved))
+            cfg=load_config(p)
+            self.assertEqual({k:cfg[k] for k in custom},custom)
+            self.assertEqual({k:json.loads(p.read_text())[k] for k in custom},custom)
     def test_upgrade_once_and_backup(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'settings.json'
