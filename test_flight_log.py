@@ -14,7 +14,7 @@ class LogTests(unittest.TestCase):
     def test_events(self):
         l=self.log;self.assertIn('Nyx',l.update(frame(),1,now=0));self.assertIn('ArcCorp',l.update(frame(jump=True),1,now=1));self.assertIn('CrimeStat increased',l.update(frame(jump=True,crime=3),1,now=2));self.assertIn('CrimeStat cleared',l.update(frame(crime=0),1,now=3));self.assertIn('All tracked objectives',l.update(frame(done=2),1,now=4));self.assertIsNone(l.update(frame(done=2),1,now=5));self.assertIn('Levski',l.location())
     def test_reconnect(self):
-        l=self.log;l.update(frame(crime=3),1,now=0);l.update({},1,now=20);self.assertIn('Last known',l.location());self.assertNotIn('CrimeStat',l.update(frame(crime=0),2,now=21));self.assertEqual(l.data['ships']['ANVL_Arrow']['flight'],0)
+        l=self.log;l.update(frame(crime=3),1,now=0);l.update({},1,now=20);self.assertIn('Last known',l.location());self.assertNotIn('CrimeStat',l.update(frame(crime=0),2,now=21) or '');self.assertEqual(l.data['ships']['ANVL_Arrow']['flight'],0)
     def test_adaptive(self):
         f=Flight(Mock(random=lambda:0,choice=lambda opts:opts[0]),threshold=lambda:10.8);f.update(frame(g=8),now=0);self.assertIsNone(f.update(frame(g=8),now=.5));f.update(frame(g=12),now=1);self.assertEqual(f.update(frame(g=12),now=1.5)[0],'pull')
     def test_abandon(self):

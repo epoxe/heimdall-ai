@@ -1,0 +1,20 @@
+HEIMDALL 1.8.10 — Rare Idiocracy comedy performances
+
+Upgrade from 1.8.9:
+1. Exit HEIMDALL completely.
+2. Extract the patch into your existing installation and replace matching files.
+3. Run Launch.bat (or regenerate your compiled executable via Build_EXE.bat).
+Existing user data and audio settings are preserved.
+
+Six brief film quotations with original Heimdall comedy commentary. First
+performance: 45–75 minutes into gameplay. Subsequent: 60–120 minutes
+between performances. Offline time pauses the timer. The timer restarts on
+app restart. A shuffled playlist avoids repeats until the list is exhausted.
+Only plays in a quiet cockpit, without active warnings, combat, medical
+emergencies, voice commands, or other commentary. Suppressed/aborted queued
+performances are not replayed. Existing critical alert priority remains.
+Existing TTS voice and lip sync, followed by the laugh animation and sound
+if enabled and still safe. No actual film clips, new packages, or AI requests.
+
+Turn off via Settings > Intelligence > Rare Idiocracy comedy performances.
+Professional mode suppresses the feature.

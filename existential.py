@@ -2,6 +2,7 @@
 import random
 import time
 from dynamic_banter import Cue
+from heimdall_voice import VOICE
 
 THOUGHTS = (
     'We spend our lives searching for meaning in a universe that never promised us any.',
@@ -97,7 +98,7 @@ class ThoughtCache:
         with self.lock:
             if len(self.items)>=8:return
             previous=list(self.items+self.used[-30:])
-        prompt=('Write 16 original short spoken philosophical observations as HEIMDALL, a gloomy British ship AI in Star Citizen. Dark, moody, intelligent, dry deadpan humor; never insult the Captain. One or two sentences each, maximum 35 words. Mix timeless existential observations and occasional lore (about one quarter), using ONLY these supplied lore facts for historical claims: '+str(LORE)+'. No invented facts, current ship status, commands, stage directions or real-world references. Suitable for quiet flight or quantum travel. Avoid repeating these lines: '+json.dumps(previous)+'. Return only a JSON array of strings.')
+        prompt=(VOICE+' Write 16 original short spoken reflections for a quiet Star Citizen watch. Anchor each in one concrete detail of shipboard life, navigation, or keeping a long watch. Use dry deadpan humor only where it fits. Never insult the Captain. One or two sentences each, maximum 35 words. Mix timeless existential observations and occasional lore (about one quarter), using ONLY these supplied lore facts for historical claims: '+str(LORE)+'. No invented facts, current ship status, commands, stage directions or real-world references. Suitable for quiet flight or quantum travel. Avoid repeating these lines: '+json.dumps(previous)+'. Return only a JSON array of strings.')
         answer=plan.ask({'instructions':prompt,'input':[{'role':'user','content':'Generate the next batch.'}]},model)
         raw=answer.strip(); raw=raw.removeprefix('```json').removeprefix('```').removesuffix('```').strip(); lines=json.loads(raw)
         if not isinstance(lines,list):raise ValueError('Expected array')

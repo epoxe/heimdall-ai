@@ -1,0 +1,422 @@
+{
+  "instrument_check": {
+    "loop": false,
+    "frames": [
+      {
+        "sprite": "idle",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_instrument_check_01",
+        "ms": 66
+      },
+      {
+        "sprite": "i189_instrument_check_02",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_instrument_check_03",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_04",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_05",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_instrument_check_07",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_08",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_09",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_instrument_check_10",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_11",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_instrument_check",
+        "ms": 1766
+      },
+      {
+        "sprite": "i189_instrument_check_11",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_instrument_check_10",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_instrument_check_09",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_08",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_07",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_instrument_check_06",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_05",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_04",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_instrument_check_03",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_instrument_check_02",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_instrument_check_01",
+        "ms": 66
+      },
+      {
+        "sprite": "idle",
+        "ms": 67
+      }
+    ]
+  },
+  "eye_roll": {
+    "loop": false,
+    "frames": [
+      {
+        "sprite": "idle",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_eye_roll_01",
+        "ms": 66
+      },
+      {
+        "sprite": "i189_eye_roll_02",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_eye_roll_03",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_04",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_05",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_eye_roll_07",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_08",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_09",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_eye_roll_10",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_11",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_eye_roll",
+        "ms": 866
+      },
+      {
+        "sprite": "i189_eye_roll_11",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_eye_roll_10",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_eye_roll_09",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_08",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_07",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_eye_roll_06",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_05",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_04",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_eye_roll_03",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_eye_roll_02",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_eye_roll_01",
+        "ms": 66
+      },
+      {
+        "sprite": "idle",
+        "ms": 67
+      }
+    ]
+  },
+  "sigh": {
+    "loop": false,
+    "frames": [
+      {
+        "sprite": "idle",
+        "ms": 100
+      },
+      {
+        "sprite": "i189_sigh_01",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_sigh_02",
+        "ms": 66
+      },
+      {
+        "sprite": "i189_sigh_03",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_sigh_04",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_05",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_06",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_sigh_07",
+        "ms": 66
+      },
+      {
+        "sprite": "i189_sigh_08",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_sigh_09",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_10",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_11",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_sigh_12",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_13",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_sigh_14",
+        "ms": 66
+      },
+      {
+        "sprite": "i189_sigh",
+        "ms": 1767
+      },
+      {
+        "sprite": "i189_sigh_14",
+        "ms": 100
+      },
+      {
+        "sprite": "i189_sigh_13",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_12",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_sigh_11",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_10",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_sigh_09",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_08",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_sigh_07",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_06",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_05",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_sigh_04",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_03",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_sigh_02",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_sigh_01",
+        "ms": 100
+      },
+      {
+        "sprite": "idle",
+        "ms": 67
+      }
+    ]
+  },
+  "wink": {
+    "loop": false,
+    "frames": [
+      {
+        "sprite": "idle",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_wink_01",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_02",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_03",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_wink_04",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_05",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_06",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_wink_07",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_08",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_09",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_wink",
+        "ms": 666
+      },
+      {
+        "sprite": "i189_wink_09",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_wink_08",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_07",
+        "ms": 67
+      },
+      {
+        "sprite": "i189_wink_06",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_05",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_wink_04",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_03",
+        "ms": 33
+      },
+      {
+        "sprite": "i189_wink_02",
+        "ms": 34
+      },
+      {
+        "sprite": "i189_wink_01",
+        "ms": 66
+      },
+      {
+        "sprite": "idle",
+        "ms": 67
+      }
+    ]
+  }
+}

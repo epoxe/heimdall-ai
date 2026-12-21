@@ -44,7 +44,7 @@ class CreditBanterTests(unittest.TestCase):
             self.assertEqual(f.engine.generate(f.plan,'some-thinking-model',cue,'Maximum sarcasm'),line)
             payload,model=f.plan.ask.call_args.args
             self.assertEqual(model,'instant');self.assertIn(str(amount),payload['instructions'])
-            self.assertIn(cue.facts['scale'],payload['instructions']);self.assertIn('dark dry humor',payload['instructions'])
+            self.assertIn(cue.facts['scale'],payload['instructions']);self.assertIn('dry eye for absurdity',payload['instructions'])
             self.assertIsNone(f.engine.generate(f.plan,'auto',cue,'Maximum sarcasm'))
     def test_rejects_invented_numeric_figures(self):
         f=fixtures.GeneratorTests();f.setUp();self.addCleanup(f.doCleanups)
@@ -69,5 +69,5 @@ class CreditBanterTests(unittest.TestCase):
         a.telemetry.connection_generation=2
         self.assertFalse(a.banter_valid(req,time.monotonic(),f.frame))
     def test_conversation_personality_default_wit_preserves_serious_mode(self):
-        self.assertIn('darkly funny snark as a default',personality_prompt('Maximum sarcasm'))
+        self.assertIn('Let wit follow from a specific observation',personality_prompt('Maximum sarcasm'))
         self.assertIn('Avoid jokes',personality_prompt('Professional'))

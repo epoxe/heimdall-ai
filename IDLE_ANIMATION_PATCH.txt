@@ -1,0 +1,8 @@
+HEIMDALL 1.8.6 — Coffee and idle animations
+Requires 1.8.5 Audio Defaults (use the full archive for older versions).
+Close HEIMDALL, extract all files over the application folder, then run Launch.bat.
+For compiled EXE installations, rebuild using Build_EXE.bat.
+Passively monitoring for the wake word now allows idle gestures.
+Right-click the portrait and choose Preview Coffee break to test immediately.
+Active command listening, processing, speech and alerts interrupt idle gestures.
+No settings changes or additional dependencies required.

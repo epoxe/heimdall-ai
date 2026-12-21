@@ -8,6 +8,7 @@ from functools import lru_cache
 import math,json
 from PIL import Image
 from lip_sync import sample
+import bifrost_rays
 P=Path(__file__).with_name('heimdall_assets')/'cinematic'
 S=416
 GATE_PERIOD=24.
@@ -29,9 +30,11 @@ def pose_name(a,b,fraction):
     return f'morph_{lo}{hi}_{j}.webp'
 
 @lru_cache(maxsize=72)
-def background(angle,size):
+def background(angle,size,burst=None):
     # Quantized 1/2 degree angular phase at 30fps (24s/revolution).
     im=asset('space.png').copy()
+    if burst is not None:
+        im.alpha_composite(bifrost_rays.overlay(*burst).resize(im.size,Image.Resampling.BILINEAR))
     im.alpha_composite(gate().rotate(-angle*.5,resample=Image.Resampling.BICUBIC),(33,-5))
     if size!=S:im=im.resize((size,size),Image.Resampling.LANCZOS)
     return im
@@ -45,7 +48,7 @@ def subject(name,size):
 
 def frame(name,size,now):
     angle=int((now%GATE_PERIOD)/GATE_PERIOD*720)%720
-    im=background(angle,size).copy()
+    im=background(angle,size,bifrost_rays.phase(now)).copy()
     im.alpha_composite(subject(name,size))
     return im.convert('RGB')
 

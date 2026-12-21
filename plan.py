@@ -36,6 +36,12 @@ def select_model(models,preferred='auto'):
     """Only select Instant when the account actually advertises it."""
     slugs=[m['slug'] for m in models if m.get('slug')]
     if not slugs:raise RuntimeError('No eligible ChatGPT models found.')
+    if preferred=='creative':
+        for m in models:
+            label=' '.join(str(m.get(key) or '') for key in ('slug','title','name','display_name','displayName'))
+            if m.get('slug') and re.search(r'(?i)\b(?:thinking|reasoning)\b',label) and not re.search(r'(?i)\b(?:instant|mini|pro)\b',label):
+                return m['slug']
+        return slugs[0]
     if preferred=='instant':
         for m in models:
             if not m.get('slug'):continue

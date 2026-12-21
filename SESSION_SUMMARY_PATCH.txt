@@ -1,0 +1,8 @@
+HEIMDALL 1.8.8 — Session summary
+Requires 1.8.7 Expressions and Telemetry (use the full archive for older versions).
+Close HEIMDALL, extract all files over the existing application folder, then run Launch.bat.
+For compiled EXE installations, rebuild using Build_EXE.bat.
+Click SESSION beside SEND, type "session summary", or say "Heimdall, session summary".
+Counters start from the current Heimdall launch, not from hours already played before the update.
+Observed gameplay time, distinct ship models piloted, tracked objective completions and actual aUEC balance changes are reported locally.
+No new dependencies, settings resets or voice changes.

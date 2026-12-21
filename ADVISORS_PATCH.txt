@@ -1,0 +1,16 @@
+HEIMDALL 1.9.0 — Crew relationship, co-pilot and economy
+
+To update from v1.8.10, quit Heimdall and extract this patch over your existing
+installation. Launch with Launch.bat or rebuild an executable with Build_EXE.bat.
+For other versions use the full Windows source package and its README.
+
+Start with ADVISORS next to SESSION. Choose a report or the Economy command
+guide. Voice commands include shared history, tactical advice, fuel range,
+combat debrief, economy report, cargo manifest and market price for Gold.
+
+The app stores shared history per observed pilot, and the manually entered cargo
+manifest in the existing local application data folder. The Intelligence settings
+include switches for relationship memory and proactive recommendations.
+Telemetry estimates require sustained fresh samples. Cargo and refining inputs
+come from you. UEX terminal quotes are community data and are fetched on demand.
+The economy command guide includes manual prices for ores with missing quotes.

@@ -3,6 +3,8 @@ import json, math, time, re, threading
 from pathlib import Path
 from missions import Missions
 
+LOCATION_NOTICE_COOLDOWN=120.
+
 def num(x): return type(x) in (int,float) and math.isfinite(x)
 def label(x):
     if isinstance(x,dict): x=x.get('display_name') or x.get('id')
@@ -17,7 +19,7 @@ class FlightLog:
         try:
             if self.path.exists(): self.data.update(json.loads(self.path.read_text(encoding='utf-8')))
         except (OSError,ValueError): self.error='Flight log could not be loaded.'
-        self.last=None; self.connection=None; self.loc=None; self.jur=None; self.zone=None; self.crime=None; self.jump=False; self.jump_spoken=False; self.jump_since=None; self.jump_details=(False,False); self.jump_missing_since=None; self.missions=Missions(); self.pending={}; self.last_save=None; self.peak=None; self.peak_since=None
+        self.last=None; self.connection=None; self.loc=None; self.jur=None; self.zone=None; self.crime=None; self.jump=False; self.jump_spoken=False; self.jump_since=None; self.jump_details=(False,False); self.jump_missing_since=None; self.missions=Missions(); self.pending={}; self.location_notice_next=float("-inf"); self.last_save=None; self.peak=None; self.peak_since=None
     def save(self):
         with self.lock:
             try:
@@ -45,11 +47,21 @@ class FlightLog:
                 if names: self.loc=' / '.join(names); self.data['location']=self.loc
                 else: self.loc=None
                 jur=label(loc.get('jurisdiction')); zone=loc.get('armistice_zone',False)
-                if jur and jur!=self.jur: note('jurisdiction',f'Entering {jur} jurisdiction. Local laws apply, Captain.')
-                elif not jur and self.jur: note('jurisdiction','Leaving reported jurisdiction. Legal coverage is unknown.')
-                if zone is True and self.zone is not True: note('zone','Armistice zone detected. Local restrictions apply.')
+                # One source and one shared cooldown for routine location
+                # notifications, including both directions of zone crossing.
+                lines=[]
+                if jur and jur!=self.jur:lines.append(f'Entering {jur} jurisdiction. Local laws apply, Captain.')
+                elif not jur and self.jur:lines.append('Leaving reported jurisdiction. Legal coverage is unknown.')
+                if zone is True and self.zone is not True:lines.append('Entering armistice zone. Local restrictions apply.')
+                elif zone is False and self.zone is True:lines.append('Leaving armistice zone.')
+                if lines:
+                    # Suppressed crossings update the baseline immediately,
+                    # so they are not replayed as stale chatter after cooldown.
+                    self.pending.pop('location',None)
+                    if now>=self.location_notice_next:note('location',' '.join(lines))
                 self.jur=jur; self.zone=zone
-            else: self.loc=None
+            else:
+                self.loc=None;self.pending.pop('location',None)
             c=a.get('crime_stat')
             if type(c) is int and 0<=c<=100:
                 if self.crime is not None and c!=self.crime:
@@ -57,7 +69,7 @@ class FlightLog:
                     if not professional: line+=' '+('Diplomacy remains a struggle.' if c>self.crime else 'A rare improvement in our reputation.')
                     note('crime',line)
                 self.crime=c
-        else: self.loc=None
+        else: self.loc=None;self.pending.pop('location',None)
         # Travel state, not named destination, is the trigger. Allow a short
         # window for destination/ETA and keep the notice while the jump is active.
         state=q.get('state')
@@ -114,13 +126,17 @@ class FlightLog:
         for k,(until,line) in list(self.pending.items()):
             if now>until: del self.pending[k]
         if ready:
-            for k in ('quantum','crime','zone','jurisdiction'):
+            for k in ('quantum','crime','location'):
                 if k in self.pending:
                     # Never speak stale ETA for a temporarily missing quantum field.
                     if k=='quantum':
                         if not traveling:continue
                         self.jump_spoken=True
                         self.jump_details=(self.jump_details[0] or bool(label(q.get('destination'))), self.jump_details[1] or (num(q.get('eta_seconds')) and q['eta_seconds']>=0))
+                    if k=='location':
+                        if now<self.location_notice_next:
+                            self.pending.pop(k,None);continue
+                        self.location_notice_next=now+LOCATION_NOTICE_COOLDOWN
                     return self.pending.pop(k)[1]
             if mission_ready:return self.missions.take(now,professional,mission_commentary)
     def location(self):

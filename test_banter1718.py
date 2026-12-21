@@ -88,7 +88,7 @@ class AppRoastTests(unittest.TestCase):
     def test_prompt_not_contradictory(self):
         p=personality_prompt('Maximum sarcasm',roast=True)
         self.assertIn('explicitly opted into playful in-game roasting',p)
-        self.assertIn('exactly one short',p)
+        self.assertIn('may add one short',p)
         self.assertNotIn('Do not insult the Captain',p)
         self.assertNotIn('never insult the user',SYSTEM)
         self.assertIn('Do not roast the Captain',personality_prompt('Maximum sarcasm',roast=False))

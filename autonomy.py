@@ -15,7 +15,7 @@ class Autonomy:
         self.records={}
         for e in self.events:
             if e.get('kind')=='Flight record' and isinstance(e.get('metric'),str) and num(e.get('value')):self.records[e['metric']]=max(self.records.get(e['metric'],0),e['value'])
-        self.altitude_next=0; self.mode='Offline'; self.connection=None; self.previous={}; self.series={}; self.last=None; self.next_prediction={}; self.next_recall=0; self.pending=None; self.last_save=0; self.dirty=False; self.threat_until=0; self.start_until=0; self.medical=False; self.medical_clear=None; self.last_recalled=None
+        self.altitude_next=0; self.mode='Offline'; self.connection=None; self.previous={}; self.series={}; self.last=None; self.next_prediction={}; self.next_recall=0; self.pending=None; self.last_save=0; self.dirty=False; self.threat_until=0; self.start_until=0; self.medical=False; self.medical_clear=None; self.last_recalled=None; self.last_prediction_key=None
     def save(self):
         with self.lock:
             if not self.dirty:return
@@ -121,6 +121,7 @@ class Autonomy:
                 if now>=self.next_prediction.get(key,0):
                     self.next_prediction[key]=now+120
                     if key=='altitude':self.altitude_next=now+1080
+                    self.last_prediction_key=key
                     return ('prediction',line)
         if self.pending and (now>self.pending[0] or not memory):self.pending=None
         if ready and self.pending and self.mode not in ('Combat','Medical emergency','Offline') and now>=self.next_recall:

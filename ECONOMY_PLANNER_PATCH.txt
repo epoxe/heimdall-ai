@@ -1,0 +1,13 @@
+HEIMDALL 1.9.1 — Economy planner
+
+For an existing 1.9.0 installation, quit Heimdall and extract the patch into
+its application folder, allowing replacement of the application files.
+Start with Launch.bat. If you run the compiled EXE, rebuild with Build_EXE.bat.
+For another base version use the full package.
+
+Open Advisors > Economy planner. Choose a calculation, enter the requested
+values, then select Run in Heimdall. See full results in the terminal.
+
+Try a trade plan with origin, SCU, budget, trip cost, and trip time, or compare
+two refinery methods using the yield, fee and duration from your refinery.
+Use Saved market quotes to list locally recorded sale prices.

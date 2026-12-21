@@ -1,7 +1,8 @@
 import unittest,json
 from unittest.mock import Mock
 from PIL import ImageChops
-from cinematic_avatar import P,frame,pose_name,track_pose,subject
+from cinematic_avatar import P,frame,pose_name,track_pose,subject,background
+from bifrost_rays import phase, overlay
 from lip_sync import sample,text_cues,validate_cues,energy_aligned
 from avatar import PixelAvatar
 
@@ -16,6 +17,22 @@ class CinematicTests(unittest.TestCase):
         self.assertNotEqual(a.tobytes(),b.tobytes())
         self.assertEqual(a.crop((150,65,265,340)).tobytes(),b.crop((150,65,265,340)).tobytes())
         self.assertEqual(a.tobytes(),frame('pose_X.webp',416,24).tobytes())
+    def test_prismatic_bursts_leave_opaque_portrait_unchanged(self):
+        for t in (11.8,34.8,60.8,83.8):
+            with self.subTest(t=t):
+                burst=phase(t)
+                angle=int((t%24)/24*720)%720
+                self.assertIsNotNone(overlay(*burst).getbbox())
+                baseline=background(angle,416).copy()
+                baseline.alpha_composite(subject('pose_X.webp',416))
+                before=baseline.convert('RGB')
+                after=frame('pose_X.webp',416,t)
+                diff=ImageChops.difference(before,after)
+                self.assertIsNotNone(diff.getbbox())
+                opaque=subject('pose_X.webp',416).getchannel('A').point(lambda a:255 if a==255 else 0)
+                self.assertIsNone(ImageChops.multiply(diff.convert('L'),opaque).getbbox())
+        self.assertIsNone(phase(16))
+        self.assertNotEqual(phase(11.8),phase(34.8))
     def test_pose_reverse_and_timing(self):
         self.assertEqual(pose_name('A','B',.25),pose_name('B','A',.75))
         cues=((0,.4,'A'),(.4,.9,'F'),(.9,1.1,'B'))

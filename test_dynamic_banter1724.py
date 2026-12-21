@@ -20,11 +20,31 @@ class GeneratorTests(unittest.TestCase):
         line=self.engine.generate(self.plan,'auto',cue,'Maximum sarcasm')
         self.assertIsNotNone(line)
         payload,model=self.plan.ask.call_args.args
-        self.assertEqual(model,'auto')
+        self.assertEqual(model,'creative')
         self.assertIn('9.4',payload['instructions']);self.assertIn('Polaris',payload['instructions'])
-        self.assertIn('real excitement',payload['instructions'])
+        self.assertIn('acceleration magnitude',payload['instructions'])
         self.assertIn('never invent',payload['instructions'])
         self.assertEqual(json.loads(self.path.read_text()),[line])
+    def test_skip_and_unsupported_details_never_reach_speech(self):
+        for cue, line in (
+            (Cue('radio',{'title':'Free Fall','artist':'Example'}),'SKIP'),
+            (Cue('radio',{'title':'Free Fall','artist':'Example'}),'I can hear the guitar solo even from here.'),
+            (Cue('stress',{'pilot_heart_rate':148}),'A pulse of 179 beats per minute seems rather lively.'),
+            (Cue('stress',{'pilot_heart_rate':148}),'Your spacesuit could use a treadmill after that, Captain.'),
+            (Cue('pull',{'measured_peak_g':8.2}),'Twelve for style and 14 G on the instruments.'),
+        ):
+            self.plan.ask.return_value=line
+            with self.subTest(cue=cue.kind,line=line):
+                self.assertIsNone(self.engine.generate(self.plan,'auto',cue,'Maximum sarcasm'))
+        self.assertFalse(self.engine.history)
+    def test_creative_selection_and_manual_override(self):
+        from plan import select_model
+        models=[{'slug':'instant','title':'Instant'},{'slug':'think','title':'Thinking'}]
+        self.assertEqual(select_model(models,'creative'),'think')
+        self.assertEqual(select_model(models[:1],'creative'),'instant')
+        self.plan.ask.return_value='Eight gees. I see the chair has filed its own report.'
+        self.assertTrue(self.engine.generate(self.plan,'configured-slug',Cue('pull',{'measured_peak_g':8}),'Dry wit'))
+        self.assertEqual(self.plan.ask.call_args.args[1],'configured-slug')
     def test_repeats_rejected_across_restart_and_recent_prompt(self):
         cue=Cue('idle')
         first=self.engine.generate(self.plan,'auto',cue,'Maximum sarcasm')

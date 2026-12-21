@@ -57,11 +57,11 @@ class GPTCardioTests(unittest.TestCase):
     def test_live_gpt_prompt_contains_cardio_context(self):
         f=banter_tests.GeneratorTests();f.setUp()
         self.addCleanup(f.doCleanups)
-        f.plan.ask.return_value='At this rate your spacesuit will need its own treadmill, Captain.'
+        f.plan.ask.return_value="Quite a lively pulse. I will keep the watch from this end."
         cue=Cue('stress',{'pilot_heart_rate':154})
         self.assertEqual(f.engine.generate(f.plan,'auto',cue,'Maximum sarcasm'),f.plan.ask.return_value)
         prompt=f.plan.ask.call_args.args[0]['instructions']
-        for term in ('cardio','154','waistline','in-game pulse','Do not repeat'):
+        for term in ('cause is unknown','154','fictional pilot','Do not repeat'):
             self.assertIn(term,prompt)
         self.assertIsNone(f.engine.generate(f.plan,'auto',cue,'Maximum sarcasm'))
     def test_stale_or_disabled_pulse_replies_not_played(self):

@@ -21,6 +21,8 @@ GESTURES = {
     'curiosity': 'Curious', 'thinking': 'Thinking', 'disappointed': 'Disappointed',
     'exasperated': 'Exasperated', 'facepalm': 'Facepalm', 'coffee': 'Coffee break',
     'laugh': 'Laugh', 'smirk': 'Skeptical smirk', 'yawn': 'Yawn',
+    'instrument_check': 'Instrument check', 'eye_roll': 'Eye roll',
+    'sigh': 'Weary sigh', 'wink': 'Wink',
 }
 
 @lru_cache(maxsize=1)
@@ -43,7 +45,8 @@ def mouth_shape(level):
 
 @lru_cache(maxsize=1)
 def extra_clips():
-    return json.loads((ASSETS/'cinematic'/'extra_clips.json').read_text(encoding='utf-8'))
+    return (json.loads((ASSETS/'cinematic'/'extra_clips.json').read_text(encoding='utf-8')) |
+            json.loads((ASSETS/'cinematic'/'idle_clips189.json').read_text(encoding='utf-8')))
 
 def clip_spec(name):
     if name in extra_clips():return extra_clips()[name]
@@ -112,8 +115,8 @@ def visual_frame(name,size,motion=0,glitch=0):
 
 class IdleDirector:
     """Weighted idle gestures; rare actions have independent cooldowns."""
-    COMMON=('blink','scan_left','scan_right','curiosity','thinking','smirk','yawn')
-    WEIGHT=(5,2,2,1.5,1.5,1.5,.65)
+    COMMON=('blink','scan_left','scan_right','curiosity','thinking','smirk','yawn','instrument_check','eye_roll','sigh','wink')
+    WEIGHT=(5,2,2,1.5,1.5,1.5,.65,1.8,1.25,1.1,.9)
     def __init__(self,rng=None):
         self.rng=rng or random.Random(); self.next_at=None; self.coffee_at=None; self.mood_at=None
         self.active=None; self.started=0.; self.last_gesture=None; self.pending=None
@@ -201,7 +204,7 @@ class PixelAvatar:
         elif state=='chirp':pose='pose_X.webp'
         else:pose='gesture_'+name+'.webp' if name!='idle' else 'pose_X.webp'
         angle=int((now%cinema.GATE_PERIOD)/cinema.GATE_PERIOD*720)%720
-        key=(pose,angle)
+        key=(pose,angle,cinema.bifrost_rays.phase(now))
         if key==self.last:return
         photo=self.photos.get(key)
         if photo is None:

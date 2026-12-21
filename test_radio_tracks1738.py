@@ -40,11 +40,11 @@ class MetadataTests(unittest.TestCase):
         self.assertIsNone(c.poll(10,2,True,True));self.assertIsNone(c.poll(606,2,True,True))
         self.assertIsNone(c.poll(607,3,True,False));self.assertIsNone(c.poll(650,3,True,True));self.assertIsNone(c.poll(651,4,True,False));self.assertIsNone(c.poll(660,None,True,True))
         self.assertIsNone(c.poll(661,5,False,True))
-    def test_gpt_reaction_prefer_instant_and_no_lyrics(self):
+    def test_gpt_reaction_prefers_creative_and_does_not_quote_lyrics(self):
         with tempfile.TemporaryDirectory() as d:
             b=DynamicBanter(Path(d)/'history.json');p=Mock();p.status.return_value='Using ChatGPT plan';p.ask.return_value='Rush on the radio. Finally, an intelligent choice in this cockpit.'
             self.assertIsNotNone(b.generate(p,'auto',Cue('radio',{'artist':'Rush','title':'Subdivisions','track_serial':3}),'Maximum sarcasm'))
-            payload,model=p.ask.call_args.args;self.assertEqual(model,'instant');self.assertIn('Subdivisions',payload['instructions']);self.assertIn('Avoid quoting lyrics',payload['instructions']);self.assertNotIn('track_serial',payload['instructions'])
+            payload,model=p.ask.call_args.args;self.assertEqual(model,'creative');self.assertIn('Subdivisions',payload['instructions']);self.assertIn('Avoid quoting lyrics',payload['instructions']);self.assertNotIn('track_serial',payload['instructions'])
     def test_stale_comment_and_stop_invalidates_even_without_game(self):
         fixture=test_dynamic_banter1724.DeliveryTests();fixture.setUp();a=fixture.a;a.radio=Mock();a.radio.track=(3,Track('Band','Song'));now=time.monotonic()
         req=Request(Cue('radio',{'track_serial':3}),1,now+30)

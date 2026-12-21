@@ -86,7 +86,7 @@ class Engagement:
             if k=='stress' and (bpm is None or bpm<STRESS_THRESHOLD or not self.reserve_stress(now)):continue
             self.next_line=now+45
             if k=='recovery':
-                base=f'Pilot health restored to {hp:.0%}.'; lines=['Excellent. I was not looking forward to finding a replacement.','You appear to be less dead. Splendid.']
+                base=f'Pilot health restored to {hp:.0%}.'; lines=['Good. I prefer to finish a watch with the crew I started with.',"That's better. I was keeping your chair warm."]
             elif k=='stress':
                 if not professional and cfg.get('roast_banter',True):
                     return k,Cue('stress',{'pilot_heart_rate':round(bpm,1)})

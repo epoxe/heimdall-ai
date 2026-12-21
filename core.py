@@ -2,8 +2,9 @@ import json, re, time, threading, sys, os, subprocess, copy
 from collections import deque
 from pathlib import Path
 from voice_fx import WORLD_WEARY_DEFAULTS
+from session_stats import SessionStats
 
-DEFAULT = {'rsi_news':True, 'radio_volume':35, 'radio_commentary':True, 'laugh_sounds':True, 'mission_commentary':True, 'roast_banter':True, 'existential_drift':True, 'wake_words':['heimdall','heim doll','heim dal','heim dale','heimdahl','computer'], 'voice_mode':'Both', 'mic_device':None, 'ptt_vk':164, 'plan_model':'auto', 'tts_profile':'Gaming', 'tts_device':'CPU', 'voice_engine_migrated':True, 'speech_lead_ms':350, 'voice_volume':1.0, 'command_chirps':True, 'normal_voice_speed_migrated':True, 'voice_index':0, 'rate':175, 'direct_actions':True, 'controls_enabled':True, 'controls_default_on_migrated':True, 'control_editor_version':1, 'control_aliases':{}, 'vision_enabled':False, 'web_search':False, 'bindings':{'toggle landing gear':'n','toggle lights':'l','flight ready':'r','open mobi glass':'f1','open star map':'f2','request landing':'altleft+n','switch master mode':'b@0.65'}, 'telemetry_descriptor':'sc_official_5_0.desc', 'telemetry_auth_header':'authorization', 'telemetry_auth_bearer':True, **WORLD_WEARY_DEFAULTS, 'world_weary_migrated':True}
+DEFAULT = {'relationship_memory':True, 'copilot_advice':True, 'idiocracy_comedy':True, 'rsi_news':True, 'radio_volume':35, 'radio_commentary':True, 'laugh_sounds':True, 'mission_commentary':True, 'roast_banter':True, 'existential_drift':True, 'wake_words':['heimdall','heim doll','heim dal','heim dale','heimdahl','computer'], 'voice_mode':'Both', 'mic_device':None, 'ptt_vk':164, 'plan_model':'auto', 'tts_profile':'Gaming', 'tts_device':'CPU', 'voice_engine_migrated':True, 'speech_lead_ms':350, 'voice_volume':1.0, 'command_chirps':True, 'normal_voice_speed_migrated':True, 'voice_index':0, 'rate':175, 'direct_actions':True, 'controls_enabled':True, 'controls_default_on_migrated':True, 'control_editor_version':1, 'control_aliases':{}, 'vision_enabled':False, 'web_search':False, 'bindings':{'toggle landing gear':'n','toggle lights':'l','flight ready':'r','open mobi glass':'f1','open star map':'f2','request landing':'altleft+n','switch master mode':'b@0.65'}, 'telemetry_descriptor':'sc_official_5_0.desc', 'telemetry_auth_header':'authorization', 'telemetry_auth_bearer':True, **WORLD_WEARY_DEFAULTS, 'world_weary_migrated':True}
 
 # New installations use the NorseLine audio selections. Keep the older
 # World-Weary preset and migrations intact for existing installations.
@@ -93,11 +94,11 @@ class Telemetry:
         self.config=config if config is not None else {}
         self.authenticated=False; self.auth_mode='Not connected'; self.stream_result='Not attempted'; self.action_result='Not attempted'; self.reconnect=threading.Event(); self.channel=None
         self.seen_state=False;self.missing_fields=[]
-        self.events=deque(maxlen=256);self.sequence=None;self.contract_cache=None;self.mission_updates=deque(maxlen=256);self.last_mission_update=None; self.descriptor=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'sc_official_5_0.desc' if (Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'sc_official_5_0.desc').exists() else descriptor; self.lock=threading.Lock(); self.sections={}; self.status='Not started'; self.stop=threading.Event()
+        self.session=SessionStats();self.events=deque(maxlen=256);self.sequence=None;self.contract_cache=None;self.mission_updates=deque(maxlen=256);self.last_mission_update=None; self.descriptor=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'sc_official_5_0.desc' if (Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'sc_official_5_0.desc').exists() else descriptor; self.lock=threading.Lock(); self.sections={}; self.status='Not started'; self.stop=threading.Event()
     def start(self): threading.Thread(target=self.run,daemon=True).start()
     def refresh_auth(self):
         self.reconnect.set(); self.authenticated=False; self.auth_mode='Not connected'; self.actions.clear()
-        with self.lock:self.sections.clear();self.events.clear();self.sequence=None;self.contract_cache=None;self.mission_updates.clear();self.last_mission_update=None
+        with self.lock:self.session.break_continuity();self.sections.clear();self.events.clear();self.sequence=None;self.contract_cache=None;self.mission_updates.clear();self.last_mission_update=None
         channel=self.channel
         if channel is not None:
             try:channel.close()
@@ -252,7 +253,7 @@ class Telemetry:
                     self.status='5.0 | Stream disconnected: '+name
             self.authenticated=False; self.auth_mode='Not connected'; self.channel=None
             self.actions.clear()
-            with self.lock:self.sections.clear();self.events.clear();self.sequence=None;self.contract_cache=None;self.mission_updates.clear();self.last_mission_update=None;self.seen_state=False
+            with self.lock:self.session.break_continuity();self.sections.clear();self.events.clear();self.sequence=None;self.contract_cache=None;self.mission_updates.clear();self.last_mission_update=None;self.seen_state=False
             self.stop.wait(2)
     def accept(self,frame):
         now=time.monotonic()
@@ -283,6 +284,12 @@ class Telemetry:
                         else:self.contract_cache=None
                     else:self.contract_cache=None
                 self.sections['actor']=(now,actor)
+            # Observe every fresh SDK frame, not only GUI polls. Cached contract
+            # details have been resolved above; no data is sent or saved externally.
+            game_entry=self.sections.get('game')
+            session_frame=dict(frame)
+            if game_entry and now-game_entry[0]<3:session_frame['game']=game_entry[1]
+            self.session.observe(session_frame,self.connection_generation,now)
             # Preserve short-lived mission transitions that can occur between GUI
             # polls (e.g. final objective completed, then contract untracked).
             game=self.sections.get('game',(0,{}))[1]

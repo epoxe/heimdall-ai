@@ -1,0 +1,18 @@
+HEIMDALL 1.8.9 — Idle animations and location notification cooldown
+For existing HEIMDALL 1.8.8 installations:
+1. Exit HEIMDALL completely.
+2. Extract this patch into your existing HEIMDALL folder, replacing matching files.
+   Keep your existing configuration and personal data.
+3. Start with Launch.bat. If using a packaged EXE, rebuild with Build_EXE.bat.
+   Alternatively, use the full Windows distribution if you are not on 1.8.8.
+
+New idle clips: instrument check, eye roll, weary sigh, wink.
+49 pre-rendered gesture frames, with a fixed camera and independent Bifrost.
+Right-click the avatar to preview each gesture. Automatic selection runs while idle;
+speaking, listening and alerts still take priority. Coffee and prior gestures remain.
+
+Routine armistice entry/exit and jurisdiction changes share a 120-second cooldown
+from the last location notification. Transitions within that window are tracked
+silently and do not queue stale announcements. Reconnect does not reset the timer.
+Critical alerts and other event categories are not subject to this location cooldown.
+No new runtime dependencies.

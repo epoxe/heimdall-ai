@@ -49,15 +49,13 @@ def report(s,kind):
 
 COMMANDS=('combat readiness','preflight report','landing report','flight configuration','environment report','ship security','crew report','quantum report','server diagnostics')
 class Advisory:
-    def __init__(self): self.altitude_next=0; self.last={}; self.zone=None; self.generation=None
+    def __init__(self): self.altitude_next=0; self.last={}; self.generation=None
     def update(self,s,generation,ready,now=None):
         now=time.monotonic() if now is None else now
-        if generation!=self.generation or not s: self.last.clear(); self.zone=None; self.generation=generation
+        if generation!=self.generation or not s: self.last.clear(); self.generation=generation
         if not s:return None
-        loc=get(s,'actor','state','location'); zone=loc.get('armistice_zone',False) if loc is not None else None
+        # FlightLog is the sole source of armistice and jurisdiction notices.
         candidates=[]
-        if zone is not None and self.zone is not None and zone!=self.zone: candidates.append(('zone','Entering armistice zone.' if zone else 'Leaving armistice zone.'))
-        if zone is not None and (ready or self.zone is None):self.zone=zone
         v=get(s,'vehicle','state','flight') or {}; i=v.get('instruments',{}); st=v.get('state',{})
         if get(s,'actor','state','crew_role')=='ACTOR_CREW_ROLE_PILOT' and i.get('altitude') is not None and 0<i.get('radar_altitude',0)<100 and i.get('vertical_speed_indicator',0)<-10 and not st.get('is_landed'):
             candidates.append(('descent','Caution, rapid descent near terrain. Check landing configuration.'))
