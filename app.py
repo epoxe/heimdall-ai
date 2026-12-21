@@ -109,7 +109,7 @@ class App:
         self.radio_comment_clock=RadioCommentClock()
         self.news=NewsService(HOME/'rsi_news_seen.json')
         self.radio=Radio(self.cfg.get('radio_volume',35),self.radio_duck,lambda msg:self.events.put(('log','HCN // '+msg)))
-        root.title('NORSELINE | HEIMDALL v1.9.4-beta')
+        root.title('NORSELINE | HEIMDALL v1.9.5-beta')
         from title_theme import install
         install(root)
         root.geometry(f'{min(1160,root.winfo_screenwidth()-20)}x{min(880,root.winfo_screenheight()-90)}'); root.minsize(880,650); root.configure(bg=BG)
@@ -169,7 +169,7 @@ class App:
         label(mast,'NORSELINE',bg=PLATE,font=(ui_face,23,'bold'),fg=TEXT).pack(side='left')
         label(mast,'FLEET INTELLIGENCE',bg=PLATE,font=(ui_face,11,'bold'),fg=ACCENT).pack(side='left',padx=(12,0))
         button(mast,'SETTINGS',self.show_settings).pack(side='right',padx=(10,0))
-        label(mast,'REV 1.9.4',bg=PLATE,fg=MUTED,font=(face,10)).pack(side='right')
+        label(mast,'REV 1.9.5',bg=PLATE,fg=MUTED,font=(face,10)).pack(side='right')
         rail(shell,6).pack(fill='x')
         hero=tk.Frame(shell,bg=LINE,padx=1,pady=1);hero.pack(fill='x',pady=(7,0))
         hero.columnconfigure(1,weight=1)
@@ -353,6 +353,12 @@ class App:
         section(content,'// DISPLAY')
         self.crt_var=tk.BooleanVar(value=self.crt_enabled)
         ttk.Checkbutton(content,text='Optional CRT scan lines and interference',variable=self.crt_var,command=self.change_crt).pack(anchor='w',pady=4)
+        section(content,'// SCREEN ANALYSIS')
+        self.vision_var=tk.BooleanVar(value=self.cfg.get('vision_enabled',False))
+        ttk.Checkbutton(content,text='Enable on-demand screen analysis',variable=self.vision_var,
+                        command=self.change_vision).pack(anchor='w',pady=4)
+        label(content,'Focus Star Citizen and say “Analyze screen.” This sends a screenshot to ChatGPT.',
+              font=small,wraplength=540,justify='left').pack(anchor='w',pady=(0,4))
         content=page('Intelligence','Choose how Heimdall remembers, adapts and comments on your gameplay.')
         section(content,'// BEHAVIOR & MEMORY')
         self.sim_var=tk.BooleanVar(value=self.sim_enabled)
@@ -565,6 +571,10 @@ class App:
         self.events.put(('status',self.ready_status()))
     def change_open_mic_controls(self):
         self.cfg['open_mic_controls']=bool(self.open_mic_controls_var.get())
+        if self.volume_save_job is not None:self.root.after_cancel(self.volume_save_job)
+        self.save_volume()
+    def change_vision(self):
+        self.cfg['vision_enabled']=bool(self.vision_var.get())
         if self.volume_save_job is not None:self.root.after_cancel(self.volume_save_job)
         self.save_volume()
     def change_chirps(self):
@@ -1496,14 +1506,27 @@ class App:
             return display(snap,spoken=True)+(' '+flight_report(snap) if cmd in ('status report','ship status') else '')
         if cmd in ('list ship controls','what controls do you know','show ship controls','list controls'):
             return 'Configured commands: '+', '.join(k for k in self.cfg['bindings'] if k in __import__('hybrid').BASE)+'. Direct API commands and sequences: '+', '.join([*EXTRA,*SEQUENCES])+'.'
+        screen_phrases=('look at','scan screen','analyze screen','read screen',
+                        'scan my screen','analyze my screen','read my screen','take a screenshot')
+        screen_request=any(cmd==phrase or cmd.startswith(phrase+' ') for phrase in screen_phrases)
+        if screen_request and not self.cfg.get('vision_enabled',False):
+            return 'Screen analysis is off. Open Settings, General, and enable on-demand screen analysis.'
         if not self.plan: return 'ChatGPT connection unavailable. Local functions still work.'
         self.plan.access()
         content=[{'type':'input_text','text':s}]
-        if cmd.startswith(('look at','scan screen','analyze screen','read screen')):
-            if not self.cfg['vision_enabled']:return 'Screen capture disabled. Enable vision_enabled in settings and restart.'
+        if screen_request:
             if not game_focused():return 'Focus Star Citizen before requesting a screenshot.'
             from PIL import ImageGrab
-            im=ImageGrab.grab();im.thumbnail((1920,1080));buf=io.BytesIO();im.convert('RGB').save(buf,format='JPEG',quality=85);content.append({'type':'input_image','image_url':'data:image/jpeg;base64,'+base64.b64encode(buf.getvalue()).decode()})
+            try:
+                image=ImageGrab.grab()
+            except OSError:
+                return 'Windows screen capture failed. Try again with Star Citizen in the foreground.'
+            if not game_focused():
+                return 'Screen analysis canceled because Star Citizen lost focus.'
+            image.thumbnail((1920,1080))
+            buf=io.BytesIO()
+            image.convert('RGB').save(buf,format='JPEG',quality=85)
+            content.append({'type':'input_image','image_url':'data:image/jpeg;base64,'+base64.b64encode(buf.getvalue()).decode()})
         context=json.dumps({'captains_database':self.db.context(s) if self.db else [],'fresh_telemetry':self.telemetry.snapshot(),'location_report':self.flight_log.location(),'operational_context':self.autonomy.context() if hasattr(self,'autonomy') and self.cfg.get('episodic_memory',True) else {},'recent_chat':self.history[-8:]})[:24000]
         kwargs={'instructions':SYSTEM+'\n'+SPEECH_INSTRUCTIONS+'\nPersonality override: '+personality_prompt(self.mode,roast=self.cfg.get('roast_banter',True) and not getattr(self,'combat_active',False) and getattr(getattr(self,'autonomy',None),'mode',None) not in ('Combat','Medical emergency','Ship startup') )+(' Operational mode: '+self.autonomy.mode+'. In combat or medical emergency be concise and professional; in quantum transit be conversational; in routine flight preserve selected personality; in startup focus on readiness.' if hasattr(self,'autonomy') and self.cfg.get('operational_modes',True) else '')+(' A high G load was recently observed. Mention it only when relevant, and do not infer its cause or a pilot reaction.' if getattr(getattr(self,'flight',None),'high',False) else '')+f'\nSimulated corruption {level} percent. In sarcastic mode only, above 40 occasionally sound more pessimistic, above 60 make strange dry observations, above 80 add rare existential humor. Never alter facts or operational information.'+'\nIf your answer contains a playful joke or roast, append exactly '+HUMOR_MARKER+' on its own final line, otherwise do not append it. Never append it to serious or urgent operational reports.'+'\nContext data: '+context,'input':[{'role':'user','content':content}]}
         if self.cfg['web_search']:kwargs['tools']=[{'type':'web_search'}]

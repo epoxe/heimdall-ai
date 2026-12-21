@@ -1,4 +1,4 @@
-# HEIMDALL 1.9.4 beta — NorseLine Fleet Intelligence
+# HEIMDALL 1.9.5 beta — NorseLine Fleet Intelligence
 
 A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function prototype.
 
@@ -10,6 +10,10 @@ A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function pro
 5. Say “Heimdall, status report”, or hold your existing push-to-talk key (Left Alt by default), speak, and release.
 
 For a fresh Windows installation: install Python 3.11 x64, extract, run Install.bat, then Launch.bat. Install_Radio.bat and the other optional voice installers are unchanged. Build_EXE.bat creates a one-file Windows executable; this archive contains source and build scripts, not a precompiled executable.
+
+## 1.9.5 — Screen Analysis settings
+
+In **Settings → General → Screen Analysis**, check **Enable on-demand screen analysis**. The switch applies immediately. With Star Citizen focused and ChatGPT connected, say **“Analyze screen”** or **“Analyze my screen and tell me what I'm doing.”** An ordinary question such as “What am I doing?” can use telemetry without requesting a screenshot. The existing capture sends the primary display, so use fullscreen or borderless Star Citizen on that display to keep other windows out of the shot. Captures are on demand.
 
 ## 1.9.4 — Microphone noise gate
 In **Settings → Audio → Microphone Input**, use the live level meter to set **Mic Noise Gate**. Start with the gate Off and check the input level while silent. Raise the cutoff a few dB above that reading, then speak normally to check that your voice clears it. For example, a room level of −48 dBFS suggests trying −43 dBFS. Lower the cutoff if soft words are missed. Fully left turns the gate Off.
