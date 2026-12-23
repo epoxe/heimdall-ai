@@ -110,7 +110,7 @@ In 2782, with funding from his parents, he founded microTech. The young company 
 An acquisition of the business Empiric Education proved particularly important. It put Tobin on the path to creating the first mobiGlas, a product that helped transform microTech into one of the empire's largest companies. Its success led far beyond portable computing. When the government sold the worlds of Stanton, Tobin was instrumental in securing the system's fourth planet. Its cold environment made it attractive for large-scale computing infrastructure.
 
 Tobin personally supervised development of New Babbage before his death in 2912. So the device you use to manage contracts and navigation, and the city you visit on microTech, are connected by the history of one company's transformation from a struggling business into a planetary owner.""",
-"All that innovation, and finding the right menu can still take a while."),
+"All that innovation, and the mobiGlas still became the thing every pilot carries."),
 Lesson('invictus','The Origins of Invictus Launch Week',('invictus','fleet week','invictus launch week'),('0KnDxLpvkM-invictus-launch-week','ReJajXKelk-battle-of-idris-iv'),
 """Invictus Launch Week has its roots in the First Tevarin War, and the original event was less about showing off the fleet than about finding the people needed to crew it.
 
