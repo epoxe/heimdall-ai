@@ -5,11 +5,11 @@ no full-scene sprite swapping, no image translation or zoom.
 """
 from pathlib import Path
 from functools import lru_cache
-import math,json
+import math,json,sys
 from PIL import Image
 from lip_sync import sample
 import bifrost_rays
-P=Path(__file__).with_name('heimdall_assets')/'cinematic'
+P=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parent))/'heimdall_assets'/'cinematic'
 S=416
 GATE_PERIOD=24.
 FPS=30
