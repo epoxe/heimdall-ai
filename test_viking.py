@@ -9,7 +9,7 @@ from app import App, advisor_command
 from cockpit import startup_greeting, personality_prompt
 from flight_log import FlightLog
 from session_stats import SessionStats
-from watch_report import flying_report, landing_report, orders_report, praise_report, watch_report
+from watch_report import flying_report, landing_report, orders_report, watch_report
 from existential import Drift, WATCH_THOUGHTS
 from sdk_events import Awareness
 import random
@@ -82,7 +82,8 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(advisor_command('rate my flying'), 'flying report')
         self.assertEqual(advisor_command("how's my landing"), 'landing report')
         self.assertEqual(advisor_command('what are we doing'), 'orders')
-        self.assertEqual(advisor_command('praise me'), 'praise me')
+        self.assertIsNone(advisor_command('praise me'))
+        self.assertIsNone(advisor_command('impress me'))
 
     def test_handle_watch_and_flying(self):
         a = App.__new__(App)
@@ -101,7 +102,6 @@ class CommandTests(unittest.TestCase):
         a.telemetry.snapshot.return_value = ship_frame()
         self.assertIn('Landing report', a.handle('landing report'))
         self.assertIn('Orders', a.handle('what are we doing'))
-        self.assertIn('did not see', a.handle('praise me'))
 
 
 class ArrivalTests(unittest.TestCase):
@@ -146,7 +146,7 @@ class ExtraReportTests(unittest.TestCase):
         spoken, terminal = landing_report(frame, 'Viking')
         self.assertIn('landed state', spoken)
         self.assertIn('Landing gear reported deployed', spoken)
-        self.assertIn('will not invent', spoken)
+        self.assertIn('will not invent how that landing looked', spoken)
         self.assertNotIn('ugly', spoken.lower())
         self.assertIn('LANDING REPORT', terminal)
 
@@ -160,18 +160,6 @@ class ExtraReportTests(unittest.TestCase):
         self.assertIn('Deliver 2 of 5 boxes', spoken)
         self.assertIn('Levski', spoken)
         self.assertIn('ORDERS', terminal)
-
-    def test_praise_refuses_unseen_and_needs_a_win(self):
-        spoken, _ = praise_report(SessionStats(), 'Viking', True)
-        self.assertIn('did not see', spoken)
-        session = SessionStats()
-        session.seen_game = True
-        session.play_seconds = 60
-        spoken, _ = praise_report(session, 'Viking', True)
-        self.assertIn('finished job', spoken)
-        session.completed['Cargo haul'] = 'Cargo haul'
-        spoken, _ = praise_report(session, 'Viking', True)
-        self.assertIn('adequate', spoken)
 
     def test_viking_seat_and_watch_thoughts(self):
         a = Awareness()

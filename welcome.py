@@ -26,7 +26,7 @@ class Welcome:
         if professional:
             parts=['Welcome back.']
         elif viking:
-            parts=['You are back. Good.']
+            parts=['You are back. Try not to embarrass the ship.']
         elif mode=='Maximum sarcasm':
             parts=['Hello and welcome back.']
         else:

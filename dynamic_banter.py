@@ -16,14 +16,18 @@ class Request:
     deadline: float
     ticket: int | None = None
 
-LIFETIME = {'news':75,'radio':35,'idle':35,'pull':18,'ship':30,'mission':45,'stress':30,'spend':45,'profit':45,'seat_exit':25}
+LIFETIME = {'news':75,'radio':35,'idle':35,'pull':18,'ship':30,'mission':45,'stress':30,'spend':45,'profit':45,'seat_exit':25,
+            'thin_air':30,'open_door':25,'hydrogen_thin':30,'quantum_thin':30,'boost_spent':25,'empty_decoys':30,
+            'stealth_lights':25,'armistice_heat':25,'contract_clock':30,'wanted':30}
 ANGLES = ('bureaucratic absurdity','cosmic indifference','absurd analogy','understated British wit',
           'deadpan technical observation','sardonic praise','ironic contrast','grimly amused understatement')
 VIKING_ANGLES = ('blunt older-brother needling','competitive pride','cocky crewmate aside','hard-won grudging respect',
                  'restless watch observation','practical shipboard contempt','short barked camaraderie')
 CREDIT_KINDS=('spend','profit')
 INSTANT_PREFERENCE='instant'
-CRAFTED_CUES={'radio','stress','pull','idle','ship','seat_exit','manual','mission'}
+CRAFTED_CUES={'radio','stress','pull','idle','ship','seat_exit','manual','mission',
+              'thin_air','open_door','hydrogen_thin','quantum_thin','boost_spent','empty_decoys',
+              'stealth_lights','armistice_heat','contract_clock','wanted'}
 SEAT_EXIT_FALLBACK='Ready when you are, Captain.'
 
 def seat_exit_fallback(mode=None, professional=False):
@@ -47,7 +51,17 @@ GUIDANCE = {
     'spend':'An observed decrease in in-game aUEC balance. React to the size: tiny or small with a subtle snarky aside, substantial with mock concern, huge with theatrical fiscal horror. The reason is unknown; do not claim a specific purchase, fine, item, or mistake.',
     'stress':"The game reports a sustained elevated pulse for the fictional pilot. Its cause is unknown. The pulse belongs to the pilot, not the ship. Use one restrained observation about the readout, the quiet watch, or the contrast between the pilot and a patient shipkeeper. No fitness, body, weight, food, panic, diagnosis, or medical advice. Do not connect it to G load, combat, or exertion unless that causal connection is explicitly known. Acknowledge or skip.",
     'mission':'The Captain has just completed every reported objective of a tracked contract. Deliver a triumphant, genuinely enthusiastic victory celebration, with proud camaraderie and optional subtle dark wit. Praise their success, do not roast or undermine them, do not repeat the already spoken completion notice or claim payment, rewards, or whole-contract server status. Refer to the mission context creatively if helpful. For Viking, pride may be grudging and competitive, but the win still stands.',
-    'idle':'The Captain has been quiet. Offer one observant aside about the quiet watch or a provided ship or location. If teasing_allowed is true, you may needle in-game habits. If teasing_allowed is false, do not insult or roast the Captain. Do not claim they made an actual mistake.',
+    'idle':'The Captain has been quiet. Offer one observant aside about the quiet watch or a provided ship, location, fuel, door, lights, armistice, CrimeStat, or other supplied reading. If teasing_allowed is true, needle them. If teasing_allowed is false, do not insult or roast the Captain. Do not claim they made an actual mistake. Do not praise them.',
+    'thin_air':'The game reports the Captain is on foot or in EVA where the atmosphere is not breathable. Talk about that reported environment and any supplied oxygen percent. Do not diagnose, invent a leak, or claim they are dying.',
+    'open_door':'A ship door is reporting open while the ship is not landed. Mention the open door. Do not invent why it is open or claim anyone fell out.',
+    'hydrogen_thin':'Hydrogen fuel is reported low while the ship is flying. Use the supplied percent. Do not invent distance, a destination, or a cause.',
+    'quantum_thin':'Quantum fuel is reported low during alignment or travel. Use the supplied percent and destination only if present. Do not invent whether the jump will fail.',
+    'boost_spent':'Boost reserves are reported low while flying. Use the supplied percent. Do not invent a chase or combat.',
+    'empty_decoys':'Decoy countermeasures are reported at zero. Say that. Do not invent incoming missiles or a fight.',
+    'stealth_lights':'Stealth master mode is selected and the ship lights are reported on. Mention both facts. Do not claim anyone has spotted the ship.',
+    'armistice_heat':'The Captain is in a reported armistice zone with SCM mode and/or weapons power reported on. Mention the supplied facts. Do not invent a crime or claim shots were fired.',
+    'contract_clock':'A tracked contract has a reported deadline still more than five minutes away, and visible objectives are not all complete. Use the supplied remaining time, title, and objective counts only. Do not invent payment or failure.',
+    'wanted':'CrimeStat is reported above zero. Use the supplied number. Do not invent the crime, the bounty, or who is hunting them.',
     'manual':'The Captain explicitly asked to be roasted. A savage but playful original insult about their fictional flying career.',
     'pull':"The measured G load is acceleration magnitude, not speed or a pulse. Notice the load in a precise, dry way, as a seasoned crewmate. Speak about the observed maneuver in the past tense, since playback can occur after it ends. Do not assert its direction, cause, combat, damage, blackout, or how the pilot feels. Measured numbers are optional and must match the supplied load. Do not celebrate or encourage pulling harder.",
     'ship':'React to the ship the Captain boarded. Small: a light note on its size. Medium: grudging respect. Large: impressed. Elite: genuinely pleased that we are moving up. Industrial, mining or salvage: a practical note about working for a living; respect substantial working ships. Unknown: dry observation without guessing its class.',
@@ -64,6 +78,30 @@ def context(frame,location=None,mode=None):
     i=s.get('flight',{}).get('instruments',{})
     for key,value in [('current_g',i.get('g_meter',{}).get('current')),('pilot_heart_rate',a.get('vitals',{}).get('heart_rate'))]:
         if type(value) in (int,float) and math.isfinite(value):facts[key]=round(value,1)
+    for key, src in (('hydrogen_percent', i.get('hydrogen_fuel')), ('quantum_fuel_percent', i.get('quantum_fuel')), ('boost_percent', (i.get('boost') or {}).get('reserves'))):
+        amount = src if type(src) in (int, float) and math.isfinite(src) and 0 <= src <= 1 else None
+        if amount is not None:
+            facts[key] = round(amount * 100)
+    landed = s.get('flight', {}).get('state', {}).get('is_landed')
+    if type(landed) is bool:
+        facts['landed'] = landed
+    mode_name = (s.get('master_mode') or {}).get('mode')
+    if mode_name in (1, 2, 3, 'VEHICLE_MASTER_MODE_NAVIGATION', 'VEHICLE_MASTER_MODE_SCM', 'VEHICLE_MASTER_MODE_STEALTH'):
+        facts['master_mode'] = {1: 'nav', 2: 'scm', 3: 'stealth'}.get(mode_name, str(mode_name).replace('VEHICLE_MASTER_MODE_', '').lower())
+    if type(s.get('lights_enabled')) is bool:
+        facts['lights_enabled'] = s['lights_enabled']
+    door = (s.get('doors') or {}).get('open_state')
+    if door in (1, 2, 'DOOR_OPEN_STATE_OPENED', 'DOOR_OPEN_STATE_CLOSED'):
+        facts['door'] = 'open' if door in (1, 'DOOR_OPEN_STATE_OPENED') else 'closed'
+    loc = a.get('state', {}).get('location') or {}
+    if type(loc.get('armistice_zone')) is bool:
+        facts['armistice_zone'] = loc['armistice_zone']
+    crime = a.get('state', {}).get('crime_stat')
+    if type(crime) is int and crime >= 0:
+        facts['crime_stat'] = crime
+    atmosphere = a.get('environment', {}).get('breathable_atmosphere')
+    if type(atmosphere) is bool:
+        facts['breathable_atmosphere'] = atmosphere
     return facts
 
 def normalized(line):
