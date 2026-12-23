@@ -5,12 +5,12 @@ from ship_alerts import ratio
 
 def boarding_line(professional=False, mode=None):
     if mode == 'Viking' and not professional:
-        return 'In the seat. Try to earn it.'
+        return 'You are in the seat. Check the ship, then fly it.'
     return 'Welcome aboard, Captain!'
 
 def respawn_line(professional=False, mode=None):
     if mode == 'Viking' and not professional:
-        return 'You are up. Get back to work.'
+        return 'You are back up. Check yourself before you move.'
     return 'Welcome back, Captain.'
 class Awareness:
     def __init__(self):

@@ -1087,9 +1087,9 @@ class App:
             if report:
                 self.events.put(('log',report))
                 if self.mode=='Viking' and self.cfg.get('roast_banter',True):
-                    spoken+=' You are still breathing. Next time make it look deliberate.'
+                    spoken+=' The fight is over. Read that hull number before you tell the story.'
                 elif self.mode=='Viking':
-                    spoken+=' Fight is over. Check the ship before you brag.'
+                    spoken+=' The fight is over. Check the ship before you leave the seat.'
                 self.jobs.put(('announce',spoken));quiet=False
         if hasattr(self,'copilot') and self.cfg.get('copilot_advice',True):
             now=time.monotonic()

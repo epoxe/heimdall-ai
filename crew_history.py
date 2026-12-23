@@ -153,12 +153,12 @@ class CrewHistory:
             if professional:
                 return 'Previous flight record for this ship model. ' + event['detail']
             ending = {
-                'Pilot death': 'Let us not make a habit of dying in it.',
-                'Hull loss': 'I still prefer the hull in one piece.',
-                'Mission objectives': 'Do that again and I might admit you can fly.',
-                'High-G pattern': 'Ease off the stick unless you enjoy being a cautionary tale.',
-                'Balance decrease': 'The books still remember that hit.',
-                'Familiar ship': 'I know where you keep the coffee. Do not make me hide it.',
+                'Pilot death': 'That earlier flight ended in a detected pilot death.',
+                'Hull loss': 'This model already went to zero hull. Keep this one above that.',
+                'Mission objectives': 'This model already finished a contract. Do the next one clean.',
+                'High-G pattern': 'This model has a high-G pattern on the record. Ease the stick.',
+                'Balance decrease': 'The last balance drop on this model is still on the books.',
+                'Familiar ship': 'We have flown this model before. The old record is still here.',
             }.get(event['kind'], '')
             return f'I remember this ship model. {event["detail"]} {ending}'.strip()
 

@@ -96,7 +96,21 @@ class DetectTests(unittest.TestCase):
     def test_roast_off_states_the_fact_without_the_jab(self):
         line = local_line('hydrogen_thin', {'hydrogen_percent': 22}, 'Viking', False)
         self.assertIn('22 percent', line)
+        self.assertNotIn('clock', line)
+        self.assertIn('Plan the next stop', line)
+
+    def test_roast_on_jab_uses_the_reading(self):
+        line = local_line('hydrogen_thin', {'hydrogen_percent': 22}, 'Viking', True)
+        self.assertIn('22 percent', line)
+        self.assertIn('tank', line)
         self.assertNotIn('dare', line)
+
+    def test_thin_air_stays_serious_even_with_roast(self):
+        line = local_line('thin_air', {'locomotion': 'eva', 'oxygen_percent': 40}, 'Viking', True)
+        self.assertIn('EVA', line)
+        self.assertIn('40 percent', line)
+        self.assertNotIn('waste', line)
+        self.assertNotIn('suit is doing', line)
 
 
 class ClockTests(unittest.TestCase):

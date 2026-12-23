@@ -140,29 +140,39 @@ def detect(frame):
 
 def local_line(kind, facts, personality='Viking', roast=False):
     facts = facts or {}
-    jab = personality == 'Viking' and roast
+    viking = personality == 'Viking'
+    jab = viking and roast
     if kind == 'thin_air':
-        line = 'Atmosphere is not breathable'
+        where = 'in EVA' if facts.get('locomotion') == 'eva' else 'on foot'
+        line = 'You are ' + where + ', and the air is not breathable'
         if facts.get('oxygen_percent') is not None:
             line += '. Suit oxygen is at ' + str(facts['oxygen_percent']) + ' percent'
-        line += '.'
-        return line + (' The suit is doing the real work. Try not to waste it.' if jab else '')
+        return line + '.'
     if kind == 'open_door':
-        return 'A ship door is reporting open while we are not landed.' + (' Flying with the door open is a choice. A stupid one.' if jab else '')
+        line = 'A ship door is open, and the ship is not landed.'
+        return line + (' Close it before that door becomes the problem.' if jab else '')
     if kind == 'hydrogen_thin':
-        return 'Hydrogen fuel is at ' + str(facts.get('hydrogen_percent')) + ' percent.' + (' That is not a reserve. That is a dare.' if jab else ' Plan the next stop.')
+        line = 'Hydrogen is at ' + str(facts.get('hydrogen_percent')) + ' percent.'
+        if jab:
+            return line + ' That tank is the clock now. Plan the stop.'
+        return line + (' Plan the next stop.' if viking else '')
     if kind == 'quantum_thin':
         line = 'Quantum fuel is at ' + str(facts.get('quantum_fuel_percent')) + ' percent'
         if facts.get('destination'):
             line += ' on the jump toward ' + facts['destination']
         line += '.'
-        return line + (' Hope is not a fuel gauge.' if jab else '')
+        if jab:
+            return line + ' Do not start the next jump on what is left in that tank.'
+        return line
     if kind == 'boost_spent':
-        return 'Boost reserves are at ' + str(facts.get('boost_percent')) + ' percent.' + (' You burned the fun part. Fly the ship.' if jab else '')
+        line = 'Boost reserves are at ' + str(facts.get('boost_percent')) + ' percent.'
+        return line + (' You spent the boost. Fly what the ship still has.' if jab else '')
     if kind == 'empty_decoys':
-        return 'Decoy countermeasures are at zero.' + (' If something shoots, we are down to flying and prayer. Mostly flying.' if jab else '')
+        line = 'Decoy countermeasures are at zero.'
+        return line + (' If a missile locks us, that rack has nothing left to throw.' if jab else '')
     if kind == 'stealth_lights':
-        return 'Stealth master mode is selected and the lights are on.' + (' Subtle. The whole moon can see us being sneaky.' if jab else '')
+        line = 'Stealth mode is selected, and the ship lights are on.'
+        return line + (' Stealth with the lights on is not stealth. Pick one.' if jab else '')
     if kind == 'armistice_heat':
         bits = []
         if facts.get('master_mode') == 'scm':
@@ -170,19 +180,21 @@ def local_line(kind, facts, personality='Viking', roast=False):
         if facts.get('weapons_powered'):
             bits.append('weapons powered')
         detail = ' and '.join(bits) if bits else 'combat systems'
-        return 'We are inside an armistice zone with ' + detail + '.' + (' The law does not care how tough you feel.' if jab else ' Local restrictions apply.')
+        line = 'We are in an armistice zone with ' + detail + '.'
+        if jab:
+            return line + ' Stow the fight. This zone is not the place for it.'
+        return line + ('' if viking else ' Local restrictions apply.')
     if kind == 'contract_clock':
         minutes = max(1, round(facts.get('seconds_remaining', 0) / 60))
-        line = 'Tracked contract'
-        if facts.get('mission_title'):
-            line += ' ' + facts['mission_title']
+        line = facts['mission_title'] if facts.get('mission_title') else 'The tracked contract'
         line += ' has about ' + str(minutes) + ' minutes left'
         if facts.get('visible_objectives_total'):
             line += ', with ' + str(facts.get('visible_objectives_completed', 0)) + ' of ' + str(facts['visible_objectives_total']) + ' visible objectives done'
         line += '.'
-        return line + (' The clock is not impressed by your confidence.' if jab else '')
+        return line + (' The unfinished objectives are the work. The clock will not wait on them.' if jab else '')
     if kind == 'wanted':
-        return 'CrimeStat is ' + str(facts.get('crime_stat')) + '.' + (' Congratulations. You are interesting to the wrong people.' if jab else '')
+        line = 'CrimeStat is ' + str(facts.get('crime_stat')) + '.'
+        return line + (' That number is live. Fly like the system can see it.' if jab else '')
     return None
 
 

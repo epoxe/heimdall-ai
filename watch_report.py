@@ -11,7 +11,7 @@ def watch_report(frame, location=None, mode=None, personality='Viking'):
     if personality == 'Professional':
         parts.append('Watch report.')
     elif personality == 'Viking':
-        parts.append('Watch report. Pay attention.')
+        parts.append('Watch report.')
     else:
         parts.append('Watch report.')
     if location:
@@ -46,7 +46,9 @@ def watch_report(frame, location=None, mode=None, personality='Viking'):
     if missing:
         parts.append('Missing readings: ' + ', '.join(missing) + '.')
     if personality == 'Viking' and any(values[k] is not None and values[k] <= .5 for k in ('Hull', 'Shields', 'Pilot')):
-        parts.append('Those numbers are not a suggestion.')
+        low = [key for key in ('Hull', 'Shields', 'Pilot') if values[key] is not None and values[key] <= .5]
+        named = ' and '.join(('pilot health' if key == 'Pilot' else key) + ' at ' + str(round(values[key] * 100)) + ' percent' for key in low)
+        parts.append(named[0].upper() + named[1:] + (' need attention.' if len(low) > 1 else ' needs attention.'))
     spoken = ' '.join(parts)
     terminal = 'WATCH REPORT\n' + spoken
     return spoken, terminal
@@ -55,15 +57,12 @@ def flying_report(session, peaks=None, personality='Viking', roast=False):
     data = session.snapshot() if session is not None else None
     peaks = list(peaks or [])
     if not data or not data.get('seen_game'):
-        spoken = 'No gameplay telemetry has been received this session, so I will not grade flying I did not see.'
+        spoken = 'No gameplay telemetry this session. I did not see the flying, so I will not grade it.'
         return spoken, 'FLYING REPORT\n' + spoken
     ships = data.get('ships') or []
     missions = data.get('missions') or []
     parts = []
-    if personality == 'Viking':
-        parts.append('Flying report. Facts only.')
-    else:
-        parts.append('Flying report.')
+    parts.append('Flying report.')
     parts.append('Observed time in game: ' + duration(data.get('seconds') or 0) + '.')
     parts.append('Distinct ship models flown: ' + str(len(ships)) + '.')
     parts.append('Tracked missions with all visible objectives completed: ' + str(len(missions)) + '.')
@@ -72,11 +71,11 @@ def flying_report(session, peaks=None, personality='Viking', roast=False):
     else:
         parts.append('No completed high-G maneuver has been recorded this flight log.')
     if personality == 'Viking' and roast and peaks and max(peaks) >= 8:
-        parts.append('You are yanking the stick hard. That is a reading, not a compliment.')
+        parts.append('Peak load hit ' + format(max(peaks), '.1f') + ' gees. You are yanking the stick hard. That is the reading.')
     elif personality == 'Viking' and missions:
-        parts.append('You finished work. Do not get smug yet.')
+        parts.append(str(len(missions)) + ' finished ' + ('job is' if len(missions) == 1 else 'jobs are') + ' on the record. The rest is still unfinished.')
     elif personality == 'Viking':
-        parts.append('No finished job on the record. I am not clapping for potential.')
+        parts.append('No finished job is on this record.')
     spoken = ' '.join(parts)
     lines = ['FLYING REPORT', spoken, 'Only observed gameplay counts. Unnamed duplicate hulls cannot be distinguished. High-G peaks come from the local flight log.']
     return spoken, '\n'.join(lines)
@@ -100,16 +99,13 @@ def _gear(frame):
 
 def landing_report(frame, personality='Viking'):
     if not frame:
-        spoken = 'No fresh telemetry. I will not grade a landing I cannot see.'
+        spoken = 'No fresh telemetry. I cannot grade a landing I cannot see.'
         return spoken, 'LANDING REPORT\n' + spoken
     ship, values = readings(frame)
     name = label(ship.get('name')) or label(ship.get('class_name'))
     landed = _landed(frame)
     parts = []
-    if personality == 'Viking':
-        parts.append('Landing report. Facts only.')
-    else:
-        parts.append('Landing report.')
+    parts.append('Landing report.')
     if name:
         parts.append('Vessel: ' + name + '.')
     else:
@@ -136,15 +132,15 @@ def landing_report(frame, personality='Viking'):
     if hydrogen is not None:
         parts.append('Hydrogen fuel at ' + str(round(hydrogen * 100)) + ' percent.')
     if personality == 'Viking' and landed is True:
-        parts.append('We are on the ground. I will not invent how that landing looked.')
+        parts.append('The ship reports landed. I cannot see how the landing looked, so I will not grade it.')
     elif personality == 'Viking' and landed is False:
-        parts.append('Get it down before you ask me how it looked.')
+        parts.append('The ship is not reporting landed. Put it down before you ask for a landing grade.')
     spoken = ' '.join(parts)
     return spoken, 'LANDING REPORT\n' + spoken
 
 def orders_report(frame, location=None, mode=None, personality='Viking'):
     if not frame:
-        spoken = 'No fresh telemetry. I cannot brief orders I cannot see.'
+        spoken = 'No fresh telemetry. I cannot brief a job I cannot see.'
         return spoken, 'ORDERS\n' + spoken
     ship, _ = readings(frame)
     name = label(ship.get('name')) or label(ship.get('class_name'))
@@ -155,10 +151,7 @@ def orders_report(frame, location=None, mode=None, personality='Viking'):
     traveling = quantum.get('state') in (4, 'QUANTUM_TRAVEL_STATE_TRAVELING')
     dest = label((quantum.get('destination') or {}) if isinstance(quantum.get('destination'), dict) else quantum.get('destination'))
     parts = []
-    if personality == 'Viking':
-        parts.append('Orders. Listen.')
-    else:
-        parts.append('Current orders.')
+    parts.append('Orders.' if personality == 'Viking' else 'Current orders.')
     parts.append('Reported location: ' + location + '.' if location else 'Current location not reported.')
     parts.append('Vessel: ' + name + '.' if name else 'No ship state reported.')
     if mode:
@@ -184,6 +177,6 @@ def orders_report(frame, location=None, mode=None, personality='Viking'):
     else:
         parts.append('No tracked contract reported.')
     if personality == 'Viking':
-        parts.append('That is the job I can see. Do the next real step.')
+        parts.append('That is the job the telemetry shows. Do the next reported step.')
     spoken = ' '.join(parts)
     return spoken, 'ORDERS\n' + spoken
