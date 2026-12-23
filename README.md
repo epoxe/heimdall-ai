@@ -3,8 +3,8 @@
 ## Helpful copilot voice
 Heimdall now defaults to a helpful copilot personality. He answers first, says when a reading is missing, and can go longer when you ask for a plan or an explanation. Dry wit is optional seasoning. Maximum sarcasm, Dry wit, and Professional remain available under **Settings → General → Personality**. Roast mode stays a separate Intelligence toggle and is still suppressed in Professional mode, combat, and medical emergencies. Existing saved personality choices, including Professional, and an existing roast-off setting are kept on upgrade. New installs start as Copilot. Death and hull-zero events now get a factual notice instead of a roast. Welcome briefings no longer include canned jabs.
 
-## Stylized 3D portrait
-The main-window portrait prefers an original offline 3D bust. The Bifröst ring, starfield and prismatic rays are drawn in that scene. Rhubarb A–H/X cues still drive the mouth, and the existing idle, listening, processing, alert and gesture names are unchanged. If the 3D renderer cannot start, HEIMDALL falls back to the previous 2D cinematic compositor. The mesh license is in `heimdall_assets/avatar3d/LICENSE.txt`. Install now pulls `numpy` and `moderngl` from `requirements.txt`.
+## Photo portrait
+The main-window portrait uses the approved Heimdall portrait frames: the same face, hair, lighting and framing as the original photos, including the cinematic viseme and gesture poses. Those frames are composited at their 416 px source size over an offline 3D Bifröst ring, starfield and prismatic rays, then scaled to the portrait canvas. Rhubarb A–H/X cues still drive the mouth, and the existing idle, listening, processing, alert and gesture names are unchanged. If the 3D renderer cannot start, HEIMDALL falls back to the previous 2D cinematic compositor. This is a photo portrait in a 3D scene, not a rigged photoreal 3D head. The portrait note is in `heimdall_assets/avatar3d/LICENSE.txt`. Install pulls `numpy` and `moderngl` from `requirements.txt`.
 
 A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function prototype.
 
@@ -129,7 +129,7 @@ The %LOCALAPPDATA%\EPOXE AI directory and legacy Windows Credential Manager targ
 Historical release documentation (including previous setup details) is in release_history/. Its old WRAITH-specific filenames and instructions are retained as historical reference only.
 
 ## Notes
-The preferred portrait is a stylized real-time 3D bust, with the 2D cinematic compositor kept as a fallback. The Windows executable must be built on Windows. Live microphone recognition, radio playback, Windows UI and game connectivity require a Windows/Star Citizen test.
+The preferred portrait is the approved photo portrait in a 3D Bifröst scene, with the 2D cinematic compositor kept as a fallback. The Windows executable must be built on Windows. Live microphone recognition, radio playback, Windows UI and game connectivity require a Windows/Star Citizen test.
 
 ## Automated verification
 500 regression tests passed in the packaging workspace, including pre-rendered clip availability, ring occlusion, phoneme-cue timing, CRT exclusion and earlier features. Windows hardware and EXE build remain unverified.

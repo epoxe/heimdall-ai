@@ -1,8 +1,8 @@
-"""Stylized 3D gatekeeper portrait with a 2D cinematic fallback.
+"""Photo portrait of Heimdall with a 3D Bifröst scene and a 2D fallback.
 
 The animation director runs on the existing Tk refresh loop. The preferred
-renderer draws an offline 3D bust into the portrait canvas. If that renderer
-cannot start, the previous 2D compositor is used unchanged.
+renderer composites the cinematic portrait frames over an offline 3D ring
+scene. If that renderer cannot start, the previous 2D compositor is used.
 """
 import json
 import math
@@ -151,7 +151,7 @@ class IdleDirector:
         return 'idle'
 
 class PixelAvatar:
-    """Backwards-compatible avatar class. Prefers the stylized 3D bust."""
+    """Backwards-compatible avatar class. Prefers the photo portrait."""
     def __init__(self,canvas,color=None,pixel=1,photo_factory=None,rng=None,prefer_3d=True):
         self.canvas=canvas;self.size=N*pixel;self.photo_factory=photo_factory or ImageTk.PhotoImage
         self.photo=None;self.item=None;self.last=None;self.photos={}
@@ -215,7 +215,7 @@ class PixelAvatar:
         if self.mode_3d:
             gesture_elapsed=max(0.,now-self.director.started) if self.current_gesture else elapsed
             tick=int(now*cinema.FPS)
-            key=('3d',self.size,state,self.current_gesture,tick,bool(viseme_track),cinema.bifrost_rays.phase(now))
+            key=('3d',self.size,pose,tick,cinema.bifrost_rays.phase(now))
         else:
             angle=int((now%cinema.GATE_PERIOD)/cinema.GATE_PERIOD*720)%720
             key=(pose,angle,cinema.bifrost_rays.phase(now))
@@ -225,7 +225,7 @@ class PixelAvatar:
             frame=None
             if self.mode_3d:
                 try:
-                    frame=self.renderer3d.render(self.size,now,state=state,gesture=self.current_gesture or ('laugh' if state=='laugh' else None),elapsed=gesture_elapsed if self.mode_3d else elapsed,viseme_track=viseme_track,speaking=state=='speech')
+                    frame=self.renderer3d.render(self.size,now,state=state,gesture=self.current_gesture or ('laugh' if state=='laugh' else None),elapsed=gesture_elapsed if self.mode_3d else elapsed,viseme_track=viseme_track,speaking=state=='speech',pose=pose)
                 except Exception:
                     self.mode_3d=False
                     try:self.renderer3d.close()
