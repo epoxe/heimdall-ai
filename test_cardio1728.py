@@ -47,11 +47,14 @@ class CardioTests(unittest.TestCase):
             e=Engagement();e.update(frame(140),{},now=0)
             e.update(frame(140),{},ready=False,now=8)
             self.assertIsNone(e.update(frame(bpm),cfg,ready=True,now=9))
-    def test_professional_or_no_roast_is_factual(self):
-        for cfg,professional in (({},True),({'roast_banter':False},False)):
-            e=Engagement();e.update(frame(142),cfg,professional=professional,now=0)
-            self.assertEqual(e.update(frame(142),cfg,professional=professional,now=8),
-                             ('stress','Pilot heart rate elevated, 142 beats per minute.'))
+    def test_professional_is_factual(self):
+        e=Engagement();e.update(frame(142),{},professional=True,now=0)
+        self.assertEqual(e.update(frame(142),{},professional=True,now=8),
+                         ('stress','Pilot heart rate elevated, 142 beats per minute.'))
+    def test_roast_off_still_observes_pulse(self):
+        e=Engagement();e.update(frame(142),{'roast_banter':False},now=0)
+        self.assertEqual(e.update(frame(142),{'roast_banter':False},now=8),
+                         ('stress',Cue('stress',{'pilot_heart_rate':142})))
 
 class GPTCardioTests(unittest.TestCase):
     def test_live_gpt_prompt_contains_cardio_context(self):

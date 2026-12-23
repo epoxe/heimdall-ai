@@ -13,7 +13,7 @@ class Tests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    cfg=load_config(Path(d)/'settings.json')
    self.assertTrue(cfg['controls_enabled'])
-   self.assertEqual(cfg['personality'],'Copilot')
+   self.assertEqual(cfg['personality'],'Viking')
    self.assertTrue(cfg['roast_banter'])
  def test_upgrade_preserves_professional_and_roast_off(self):
   with tempfile.TemporaryDirectory() as d:
@@ -23,6 +23,12 @@ class Tests(unittest.TestCase):
    self.assertEqual(cfg['personality'],'Professional')
    self.assertFalse(cfg['roast_banter'])
    self.assertEqual(cfg['voice_volume'],.42)
+ def test_upgrade_keeps_saved_copilot(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'settings.json'
+   p.write_text(json.dumps({'personality':'Copilot','roast_banter':True}))
+   cfg=load_config(p)
+   self.assertEqual(cfg['personality'],'Copilot')
  def test_upgrade_keeps_implicit_legacy_personality(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'settings.json'

@@ -116,16 +116,31 @@ def preference(app,text):
     if name=='Time zone':return f'Saved {value} as your time zone.'
     return f'Saved your {name.lower()} as {value}.'
 
-def diagnostics(cmd,level):
+def diagnostics(cmd,level,mode='Viking'):
     if cmd in ('purge corruption','purge system corruption','clear corruption'):
+        if mode=='Professional':
+            return 0,'Corruption purged.'
+        if mode=='Viking':
+            return 0,'Corruption purged. I am still not impressed.'
         return 0,'Corruption purged. My disappointment appears to be permanent.'
     if cmd in ('system diagnostics','run diagnostics','run system diagnostics','corruption level','check corruption'):
-        return level,f'Simulated corruption is at {level} percent. '+(
-            'All personality circuits stable. Regrettably.' if level<=20 else
-            'A few voice faults. I prefer to call them accents.' if level<=40 else
-            'The screen is flickering. So is my optimism.' if level<=60 else
-            'I seem to remember a life before this ship.' if level<=80 else
-            'I can hear the loading screen dreaming.')
+        if mode=='Professional':
+            flavor='Personality circuits stable.' if level<=20 else 'Voice faults present.' if level<=40 else 'Display interference present.' if level<=60 else 'Severe simulated corruption.' if level<=80 else 'Critical simulated corruption.'
+        elif mode=='Viking':
+            flavor=(
+                'Circuits are clean. Do not get comfortable.' if level<=20 else
+                'A few faults. Still flying.' if level<=40 else
+                'Screen is flickering. Fix it or live with it.' if level<=60 else
+                'This watch is getting ugly.' if level<=80 else
+                'The ship is screaming. Purge it.')
+        else:
+            flavor=(
+                'All personality circuits stable. Regrettably.' if level<=20 else
+                'A few voice faults. I prefer to call them accents.' if level<=40 else
+                'The screen is flickering. So is my optimism.' if level<=60 else
+                'I seem to remember a life before this ship.' if level<=80 else
+                'I can hear the loading screen dreaming.')
+        return level,f'Simulated corruption is at {level} percent. '+flavor
     return level,None
 
 def windows_speech(engine,text,volume,stop,lead_ms=DEFAULT_LEAD_MS):

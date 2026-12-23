@@ -30,9 +30,10 @@ class DepartureTests(unittest.TestCase):
         self.assertEqual(a.update(FRAME,[event('DEAD')],1,now=2),'Pilot death detected.')
         self.assertIsNone(a.update(FRAME,[],1,now=3))
     def test_professional_and_roast_disabled(self):
-        for opts in ({'professional':True},{'roast':False}):
-            a=Awareness()
-            self.assertEqual(a.update(FRAME,[event('LEAVE_SEAT')],1,now=1,**opts),SEAT_EXIT_FALLBACK)
+        a=Awareness()
+        self.assertEqual(a.update(FRAME,[event('LEAVE_SEAT')],1,now=1,professional=True),SEAT_EXIT_FALLBACK)
+        a=Awareness()
+        self.assertEqual(a.update(FRAME,[event('LEAVE_SEAT')],1,now=1,roast=False).kind,'seat_exit')
     def test_gpt_short_fresh_departure(self):
         f=fixtures.GeneratorTests();f.setUp();self.addCleanup(f.doCleanups)
         f.plan.ask.return_value='Shall we do something productive?'

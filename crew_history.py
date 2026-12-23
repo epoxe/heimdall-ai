@@ -153,14 +153,14 @@ class CrewHistory:
             if professional:
                 return 'Previous flight record for this ship model. ' + event['detail']
             ending = {
-                'Pilot death': 'I would prefer a less memorable outing today.',
-                'Hull loss': 'I remain rather attached to the idea of an intact hull.',
-                'Mission objectives': 'I should like to see us make a habit of that.',
-                'High-G pattern': 'I have developed a fondness for gentler turns.',
-                'Balance decrease': 'The accounting department still speaks of it in hushed tones.',
-                'Familiar ship': 'By now, I know where you keep the coffee.',
+                'Pilot death': 'Let us not make a habit of dying in it.',
+                'Hull loss': 'I still prefer the hull in one piece.',
+                'Mission objectives': 'Do that again and I might admit you can fly.',
+                'High-G pattern': 'Ease off the stick unless you enjoy being a cautionary tale.',
+                'Balance decrease': 'The books still remember that hit.',
+                'Familiar ship': 'I know where you keep the coffee. Do not make me hide it.',
             }.get(event['kind'], '')
-            return f'I remember this ship model, Captain. {event["detail"]} {ending}'.strip()
+            return f'I remember this ship model. {event["detail"]} {ending}'.strip()
 
     def report(self):
         with self.lock:

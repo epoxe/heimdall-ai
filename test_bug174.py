@@ -75,4 +75,5 @@ class Quantum(unittest.TestCase):
         l=self.l;l.update(nav_frame(),1,now=0);self.assertIn('Quantum transit',l.update(nav_frame(jump=True),1,now=1))
         x=nav_frame(jump=True);x['vehicle']['state'].pop('quantum_travel')
         self.assertIsNone(l.update(x,1,now=2));self.assertIsNone(l.update(nav_frame(jump=True),1,now=3))
-        l.update(nav_frame(),1,now=4);self.assertIn('Quantum transit',l.update(nav_frame(jump=True),1,now=5))
+        self.assertIn('Quantum transit complete',l.update(nav_frame(),1,now=4) or '')
+        self.assertIn('Quantum transit',l.update(nav_frame(jump=True),1,now=5))

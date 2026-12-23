@@ -88,10 +88,10 @@ class Engagement:
             if k=='recovery':
                 base=f'Pilot health restored to {hp:.0%}.'; lines=['Good. I prefer to finish a watch with the crew I started with.',"That's better. I was keeping your chair warm."]
             elif k=='stress':
-                if not professional and cfg.get('roast_banter',True):
+                if not professional:
                     return k,Cue('stress',{'pilot_heart_rate':round(bpm,1)})
                 return k,f'Pilot heart rate elevated, {bpm:.0f} beats per minute.'
             else:
                 cue=credit_cue('profit',amount)
-                return ('profit_big' if amount>=100000 else 'profit',credit_summary(cue) if professional or not cfg.get('roast_banter',True) else cue)
+                return ('profit_big' if amount>=100000 else 'profit',credit_summary(cue) if professional else cue)
             return k,base+('' if professional else ' '+self.rng.choice(lines))

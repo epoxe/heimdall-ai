@@ -37,8 +37,8 @@ class Boarding(unittest.TestCase):
         self.assertIn('Arrow',f.update(b,True,now=5)[1].facts['ship'])
     def test_professional_and_roast_disabled(self):
         ship=frame('ANVL_Arrow')['vehicle']['state']
-        for kwargs in ({'professional':True},{'roast':False}):
-            self.assertIn('detected',reaction(ship,random.Random(2),**kwargs))
+        self.assertIn('detected',reaction(ship,random.Random(2),professional=True))
+        self.assertEqual(reaction(ship,random.Random(2),roast=False).kind,'ship')
     def test_unique_deck_boundary(self):
         ship=frame('DRAK_Vulture')['vehicle']['state']
         first=reaction(ship,random.Random(1));second=reaction(ship,random.Random(1),last=first)

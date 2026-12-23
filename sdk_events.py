@@ -1,13 +1,23 @@
 """Read-only awareness based on the official 5.0.4 descriptor."""
 import time
-from dynamic_banter import Cue, SEAT_EXIT_FALLBACK
+from dynamic_banter import Cue, seat_exit_fallback
 from ship_alerts import ratio
+
+def boarding_line(professional=False, mode=None):
+    if mode == 'Viking' and not professional:
+        return 'In the seat. Try to earn it.'
+    return 'Welcome aboard, Captain!'
+
+def respawn_line(professional=False, mode=None):
+    if mode == 'Viking' and not professional:
+        return 'You are up. Get back to work.'
+    return 'Welcome back, Captain.'
 class Awareness:
     def __init__(self):
         self.connection=None; self.previous={}; self.pending=[]; self.downed=False; self.bad_since=None; self.server_warned=False; self.last_server_warning=float("-inf"); self.deadlines=set()
         self.dead=False; self.hull_previous=None; self.seat_grace_until=0.; self.reaction=None
         self.seat_generation=0;self.seated=None;self.pending_exit=None
-    def update(self,frame,events,connection,ready=True,professional=False,now=None,roast=True,seat_exit_ready=True):
+    def update(self,frame,events,connection,ready=True,professional=False,now=None,roast=True,seat_exit_ready=True,mode=None):
         now=time.monotonic() if now is None else now
         if connection!=self.connection:
             last=self.last_server_warning; self.__init__();self.last_server_warning=last;self.connection=connection
@@ -27,7 +37,7 @@ class Awareness:
             if kind=='GAME_EVENT_TYPE_ACTOR_DOWNED':
                 if not self.dead:
                     self.downed=True;note('Pilot incapacitated. Medical assistance required.')
-            elif kind=='GAME_EVENT_TYPE_ACTOR_ENTER_SEAT':note('Welcome aboard, Captain!')
+            elif kind=='GAME_EVENT_TYPE_ACTOR_ENTER_SEAT':note(boarding_line(professional, mode))
             elif kind=='GAME_EVENT_TYPE_ACTOR_LEAVE_SEAT':
                 if self.seated is not False:
                     self.seated=False;self.seat_generation+=1
@@ -41,7 +51,7 @@ class Awareness:
                     self.pending=[x for x in self.pending if x[1]!='Pilot incapacitated. Medical assistance required.']
             elif kind in ('GAME_EVENT_TYPE_ACTOR_RESPAWN','GAME_EVENT_TYPE_ACTOR_SPAWN'):
                 self.downed=False;self.dead=False
-                if kind.endswith('RESPAWN'):note('Welcome back, Captain.')
+                if kind.endswith('RESPAWN'):note(respawn_line(professional, mode))
         # Zero is an explicit optional SDK field, not a missing/default value.
         # No ship-destroyed event or unique vehicle ID exists in this descriptor.
         # Require a fresh positive-to-zero transition on the same named class.
@@ -93,4 +103,4 @@ class Awareness:
             if now>expiry:self.pending_exit=None
             elif ready and seat_exit_ready and not self.dead and not self.downed:
                 self.pending_exit=None
-                return cue if roast and not professional else SEAT_EXIT_FALLBACK
+                return cue if not professional else seat_exit_fallback(mode, professional)
