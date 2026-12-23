@@ -113,10 +113,10 @@ class DeliveryTests(unittest.TestCase):
         self.assertFalse(a.banter_valid(r,time.monotonic()+31,self.frame))
         a.telemetry.connection_generation=2
         self.assertFalse(a.banter_valid(r,time.monotonic(),self.frame))
-    def test_death_can_speak_after_confirmed_down(self):
+    def test_commentary_stays_quiet_after_confirmed_down(self):
         a=self.a;a.sdk_awareness.downed=True;a.autonomy.mode='Medical emergency'
-        self.assertTrue(a.banter_ready(self.req('death'),time.monotonic()))
         self.assertFalse(a.banter_ready(self.req('pull'),time.monotonic()))
+        self.assertFalse(a.banter_ready(self.req('idle'),time.monotonic()))
     def test_poll_delivers_only_when_safe(self):
         a=self.a;r=self.req(ship='Polaris')
         a.dynamic_banter.peek.return_value=(r,'Fresh line')

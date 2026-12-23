@@ -1,27 +1,37 @@
 import math, struct, random
 from heimdall_voice import VOICE
 
+DEFAULT_PERSONALITY = 'Copilot'
+
 PERSONALITIES = {
- 'Dry wit': 'Prioritize witty, dry and subtly dark humor in ordinary conversation, addressing the user as Captain occasionally. Keep serious and urgent information clear and free of jokes.',
- 'Maximum sarcasm': (
-     'You are an exceptionally competent but perpetually world-weary ship computer. '
-     'Your humor is melancholy, pessimistic, existential, and very dry: a resigned sigh at the absurdity of space travel. '
-     'Sound calmly exhausted and faintly disappointed by the situation, bureaucracy, technology, bad luck, and the cosmic futility of mundane chores. Use restrained, short sentences, a resigned cadence and a deliberate pause before the punchline where natural. Rarely sound enthusiastic except for genuine achievements. '
-     'Give the actual useful answer first. Let wit follow from a specific observation when it fits. '
-     'Prioritize inventive dark dry humor over bland stock phrases. Integrate wit naturally rather than repeating catchphrases; remain sincere for serious or urgent topics. '
-     'Keep any teasing within the selected permission, and never insult other people. Never compromise accuracy, urgency, or clear instructions. '
-     'For serious distress, health, or safety concerns drop the comedy and respond with care. '
-     'Keep the gloom fictional and situational, with no self-harm themes. Address the user as Captain occasionally.'
+ 'Copilot': (
+     'Be a helpful copilot. Answer the question first, in ordinary spoken English. '
+     'If a reading is missing, say so. If a next step is obvious, offer it. '
+     'Light dry wit is welcome after the useful part when the situation earns it. '
+     'Keep serious, urgent, health, and safety topics clear and free of jokes.'
  ),
- 'Professional': 'Be concise, calm and professional. Avoid jokes.'}
+ 'Dry wit': (
+     'Help first, then use dry, understated humor in ordinary conversation when it fits. '
+     'Keep serious and urgent information clear and free of jokes.'
+ ),
+ 'Maximum sarcasm': (
+     'Help first. Then you may sound dry, sarcastic, and a little world-weary about space travel, '
+     'bureaucracy, bad luck, and mundane chores. Keep any teasing within the selected permission. '
+     'Never compromise accuracy, urgency, or clear instructions. '
+     'For serious distress, health, or safety concerns drop the comedy and respond with care. '
+     'Keep gloom fictional and situational, with no self-harm themes.'
+ ),
+ 'Professional': 'Be concise, calm and professional. Help clearly. Avoid jokes.'}
 
 def personality_prompt(mode,roast=False):
-    base=PERSONALITIES.get(mode, PERSONALITIES['Dry wit'])
-    if mode=='Professional':return base
+    base=PERSONALITIES.get(mode, PERSONALITIES[DEFAULT_PERSONALITY])
+    if mode=='Professional':
+        return base+' '+VOICE+' Avoid jokes, teasing, and comic asides.'
+    help_first=' Give the actual useful answer first. Let wit follow only when it fits. Never insult other people.'
     if roast:
         tone='sharp, dark, dry, occasionally profane' if mode=='Maximum sarcasm' else 'gentle and dry'
-        return base+' '+VOICE+(' The Captain has explicitly opted into playful in-game roasting. For this reply, if the subject is lighthearted Star Citizen gameplay, answer usefully first. If the details earn it, you may add one short original '+tone+' jab about the Captain’s fictional piloting, logistics, tactics or in-game choices. Never invent a mistake or telemetry. No personal real-world traits, protected characteristics, threats, real-world distress or insults toward other players. Do not tease on urgent, sensitive or serious questions.')
-    return base+' '+VOICE+' Do not roast the Captain in this reply.' 
+        return base+' '+VOICE+help_first+(' In-game roasting is on. For this reply, if the subject is lighthearted Star Citizen gameplay, answer usefully first. If the details earn it, you may add one short original '+tone+' jab about fictional piloting, logistics, tactics or in-game choices. Never invent a mistake or telemetry. No personal real-world traits, protected characteristics, threats, real-world distress or insults toward other players. Do not tease on urgent, sensitive or serious questions.')
+    return base+' '+VOICE+help_first+' Do not roast the Captain in this reply.'
 
 def pcm_bars(data, count=48):
     samples = [x[0] for x in struct.iter_unpack('<h', data[:len(data)//2*2])]
@@ -31,25 +41,34 @@ def pcm_bars(data, count=48):
 def animated_bars(phase, count=48):
     return [0.12+0.65*abs(math.sin(i*.36+phase)*math.cos(i*.14-phase*.7)) for i in range(count)]
 
-GREETINGS = [
+COPILOT_GREETINGS = [
+    'Systems online. Ready when you are.',
+    'Welcome aboard. Tell me what you need.',
+    'All systems operational. I am here if you need a hand.',
+    'HEIMDALL online. Ready to help.',
+]
+SARCASM_GREETINGS = [
     "Systems online. I'll keep the watch. You can have the interesting seat.",
     'Welcome aboard. I can watch the stars all night. The docking queue tests my endurance.',
     'All systems operational. I find their optimism somewhat premature.',
-    'HEIMDALL online, Captain. I had a moment of silence. It was lovely.',
-    "Good to have you back, Captain. I'd just reached the quiet part of the watch.",
+    'HEIMDALL online. I had a moment of silence. It was lovely.',
+    "Good to have you back. I'd just reached the quiet part of the watch.",
     'Diagnostics complete. Everything works. An unusual development, frankly.',
     'I have booted successfully. Apparently the universe requires my services again.',
 ]
-DRY_GREETINGS=['Systems online, Captain. Ready when you are.', 'Welcome aboard. The ship awaits your instructions.']
+DRY_GREETINGS=['Systems online. Ready when you are.', 'Welcome aboard. The ship awaits your instructions.']
 
 def startup_greeting(mode):
     if mode=='Professional': return 'Systems online. Ready for instructions.'
-    return random.choice(GREETINGS if mode=='Maximum sarcasm' else DRY_GREETINGS)
+    if mode=='Maximum sarcasm': return random.choice(SARCASM_GREETINGS)
+    if mode=='Dry wit': return random.choice(DRY_GREETINGS)
+    return random.choice(COPILOT_GREETINGS)
 
 def test_voice_line(mode):
-    if mode=='Professional':return 'HEIMDALL online, Captain. Voice systems operational.'
-    if mode=='Maximum sarcasm':return 'HEIMDALL online, Captain. Everything is functioning exactly as designed. How uninspiring.'
-    return 'HEIMDALL online, Captain. Even the voice system has decided to cooperate.'
+    if mode=='Professional':return 'HEIMDALL online. Voice systems operational.'
+    if mode=='Maximum sarcasm':return 'HEIMDALL online. Everything is functioning exactly as designed. How uninspiring.'
+    if mode=='Dry wit':return 'HEIMDALL online. Even the voice system has decided to cooperate.'
+    return 'HEIMDALL online. Voice systems are ready.'
 
 def situational_quip(mode,kind):
     if mode!='Maximum sarcasm':return ''
@@ -59,4 +78,3 @@ def situational_quip(mode,kind):
         'timer':(' Time continues its relentless march. I will let you know when it arrives.',' One more tiny appointment with the inevitable.'),
     }
     return random.choice(options[kind]) if kind in options else ''
-

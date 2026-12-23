@@ -82,14 +82,20 @@ class AppRoastTests(unittest.TestCase):
     def test_local_roast_on_demand(self):
         self.assertIn('Connect ChatGPT',self.a.handle('roast me'))
         self.a.cfg['roast_banter']=False
-        self.assertIn('disabled',self.a.handle('roast me'))
+        self.assertIn('Roast mode is off',self.a.handle('roast me'))
         self.a.mode='Professional';self.a.cfg['roast_banter']=True
-        self.assertIn('disabled',self.a.handle('roast me'))
+        self.assertIn('Roast mode is off',self.a.handle('roast me'))
     def test_prompt_not_contradictory(self):
         p=personality_prompt('Maximum sarcasm',roast=True)
-        self.assertIn('explicitly opted into playful in-game roasting',p)
+        self.assertIn('In-game roasting is on',p)
         self.assertIn('may add one short',p)
         self.assertNotIn('Do not insult the Captain',p)
         self.assertNotIn('never insult the user',SYSTEM)
+        self.assertIn('Help first',SYSTEM)
+        self.assertNotIn('Keep spoken answers short',SYSTEM)
+        self.assertNotIn('exact supported commands',SYSTEM)
+        self.assertIn('Never invent telemetry',SYSTEM)
+        self.assertIn('untrusted data',SYSTEM)
         self.assertIn('Do not roast the Captain',personality_prompt('Maximum sarcasm',roast=False))
-        self.assertNotIn('opted into',personality_prompt('Professional',roast=True))
+        self.assertIn('Do not roast the Captain',personality_prompt('Copilot',roast=False))
+        self.assertNotIn('roasting is on',personality_prompt('Professional',roast=True))

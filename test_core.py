@@ -1,4 +1,4 @@
-import unittest,tempfile
+import json,unittest,tempfile
 from pathlib import Path
 from core import *
 class Tests(unittest.TestCase):
@@ -11,7 +11,25 @@ class Tests(unittest.TestCase):
    p=Path(d)/'memory.json';self.assertEqual(read_memory(p),[]);save_memory(p,['test']);self.assertEqual(read_memory(p),['test'])
  def test_config(self):
   with tempfile.TemporaryDirectory() as d:
-   self.assertTrue(load_config(Path(d)/'settings.json')['controls_enabled'])
+   cfg=load_config(Path(d)/'settings.json')
+   self.assertTrue(cfg['controls_enabled'])
+   self.assertEqual(cfg['personality'],'Copilot')
+   self.assertTrue(cfg['roast_banter'])
+ def test_upgrade_preserves_professional_and_roast_off(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'settings.json'
+   p.write_text(json.dumps({'personality':'Professional','roast_banter':False,'voice_volume':.42}))
+   cfg=load_config(p)
+   self.assertEqual(cfg['personality'],'Professional')
+   self.assertFalse(cfg['roast_banter'])
+   self.assertEqual(cfg['voice_volume'],.42)
+ def test_upgrade_keeps_implicit_legacy_personality(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'settings.json'
+   p.write_text(json.dumps({'voice_volume':.5}))
+   cfg=load_config(p)
+   self.assertEqual(cfg['personality'],'Maximum sarcasm')
+   self.assertEqual(json.loads(p.read_text())['personality'],'Maximum sarcasm')
  def test_controls_default_migration(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'settings.json'
