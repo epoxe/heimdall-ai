@@ -146,7 +146,7 @@ class ExtraReportTests(unittest.TestCase):
         spoken, terminal = landing_report(frame, 'Viking')
         self.assertIn('landed state', spoken)
         self.assertIn('Landing gear reported deployed', spoken)
-        self.assertIn('will not invent how that landing looked', spoken)
+        self.assertIn('will not grade it', spoken)
         self.assertNotIn('ugly', spoken.lower())
         self.assertIn('LANDING REPORT', terminal)
 
@@ -165,7 +165,7 @@ class ExtraReportTests(unittest.TestCase):
         a = Awareness()
         frame = {'game': {'state': 'GAME_STATE_IN_GAME'}}
         self.assertEqual(a.update(frame, [{'type': 'GAME_EVENT_TYPE_ACTOR_ENTER_SEAT'}], 1, now=1, mode='Viking'),
-                         'In the seat. Try to earn it.')
+                         'You are in the seat. Check the ship, then fly it.')
         drift = Drift(random.Random(2))
         drift.update(0, 1, True, False, True, personality='Viking')
         line = drift.update(800, 1, True, False, True, personality='Viking')

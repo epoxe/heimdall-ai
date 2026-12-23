@@ -44,11 +44,11 @@ def response(key,value,professional,mode=None):
         return {'NAV':'Navigation master mode selected.','SCM':'Combat maneuvering master mode selected.','Stealth':'Stealth master mode selected.'}[value]
     if key=='landed' and value and not professional:
         if mode=='Viking':
-            return 'Touchdown confirmed. We are on the ground. Check the ship before you wander off.'
+            return 'Touchdown confirmed. We are on the ground. Check hull and gear before you leave the seat.'
         return 'Touchdown confirmed.'
     if key=='coupled' and not value and not professional:
         if mode=='Viking':
-            return 'Decoupled. Momentum is on you now.'
+            return 'Decoupled. The ship will keep the momentum you gave it.'
         return 'Decoupled flight mode active. Momentum is your problem now.'
     return lines[key][0 if value else 1]
 

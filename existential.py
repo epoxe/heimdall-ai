@@ -38,22 +38,22 @@ THOUGHTS = (
 )
 
 WATCH_THOUGHTS = (
-    'A long watch is only quiet if you stop paying attention. I am not doing that.',
-    'The ship does not care how bored you are. Instruments still tell the truth.',
-    'Waiting is part of the job. Getting sloppy while you wait is not.',
-    'Stars do not move because we got impatient. Check the heading anyway.',
-    'A quiet cockpit is a gift. Use it to notice what the ship is actually doing.',
-    'Coffee cools. Fuel does not refill itself. Keep one eye on both.',
-    'The void is wide. That is not an excuse to drift off the job.',
-    'Pride is useful after the work is done. During the watch, it is just noise.',
-    'If nothing is happening, that is when a careless pilot invents a problem.',
-    'I can hold a long silence. I cannot hold a ship you are ignoring.',
-    'Every jump is a promise to arrive awake. Stay that way.',
-    'The best time to check the ship is before it starts screaming.',
-    'A destination is not a victory. Getting there in one piece is.',
-    'Restless is fine. Reckless is how brothers end up scraping you off a hull.',
-    'The watch is simple: see what is real, say it, and do not invent the rest.',
-    'If you need glory, earn it after the landing, not during the approach.',
+    'Quiet watch. I am still reading the ship, not the silence.',
+    'If the instruments are steady, say so. Do not invent weather.',
+    'A long hold is still a job. Check fuel before you check the clock.',
+    'The heading does not fix itself while you stare at the stars.',
+    'Nothing urgent is not the same as nothing to watch.',
+    'Fuel and coffee both run down. Only one of them strands the ship.',
+    'Wide space is not a reason to stop reading the panel.',
+    'Save the pride for after the job. The watch wants attention.',
+    'When the cockpit goes quiet, look at the readings before you look for trouble.',
+    'I can sit a long silence. I cannot fly a ship nobody is watching.',
+    'A jump only counts if we arrive awake enough to know where we are.',
+    'Check the ship while it is still quiet enough to hear the answer.',
+    'Arrival is the ground under the ship, not a speech about the trip.',
+    'Restless is fine. A hard yank on the stick is a different thing.',
+    'The watch is the reading in front of us. I will not fill a blank with a story.',
+    'Glory can wait until the gear is down and the hull is still ours.',
 )
 
 class Drift:
@@ -118,7 +118,7 @@ class ThoughtCache:
         with self.lock:
             if len(self.items)>=8:return
             previous=list(self.items+self.used[-30:])
-        prompt=(VOICE+' Write 16 original short spoken reflections for a quiet Star Citizen watch. Anchor each in one concrete detail of shipboard life, navigation, or keeping a long watch. Use dry deadpan humor only where it fits. Never insult the Captain. One or two sentences each, maximum 35 words. Mix timeless existential observations and occasional lore (about one quarter), using ONLY these supplied lore facts for historical claims: '+str(LORE)+'. No invented facts, current ship status, commands, stage directions or real-world references. Suitable for quiet flight or quantum travel. Avoid repeating these lines: '+json.dumps(previous)+'. Return only a JSON array of strings.')
+        prompt=(VOICE+' Write 16 original short spoken reflections for a quiet Star Citizen watch. Anchor each in one concrete detail of shipboard life, navigation, or keeping a long watch. Sound like a crewmate, not a clerk and not a generic proverb. Use dry humor only where it fits. Never insult the Captain. One or two sentences each, maximum 35 words. Mix practical watch observations and occasional lore (about one quarter), using ONLY these supplied lore facts for historical claims: '+str(LORE)+'. No invented facts, current ship status, commands, stage directions or real-world references. Suitable for quiet flight or quantum travel. Avoid repeating these lines: '+json.dumps(previous)+'. Return only a JSON array of strings.')
         answer=plan.ask({'instructions':prompt,'input':[{'role':'user','content':'Generate the next batch.'}]},model)
         raw=answer.strip(); raw=raw.removeprefix('```json').removeprefix('```').removesuffix('```').strip(); lines=json.loads(raw)
         if not isinstance(lines,list):raise ValueError('Expected array')

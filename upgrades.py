@@ -121,18 +121,18 @@ def diagnostics(cmd,level,mode='Viking'):
         if mode=='Professional':
             return 0,'Corruption purged.'
         if mode=='Viking':
-            return 0,'Corruption purged. I am still not impressed.'
+            return 0,'Corruption purged. The simulated faults are cleared.'
         return 0,'Corruption purged. My disappointment appears to be permanent.'
     if cmd in ('system diagnostics','run diagnostics','run system diagnostics','corruption level','check corruption'):
         if mode=='Professional':
             flavor='Personality circuits stable.' if level<=20 else 'Voice faults present.' if level<=40 else 'Display interference present.' if level<=60 else 'Severe simulated corruption.' if level<=80 else 'Critical simulated corruption.'
         elif mode=='Viking':
             flavor=(
-                'Circuits are clean. Do not get comfortable.' if level<=20 else
-                'A few faults. Still flying.' if level<=40 else
-                'Screen is flickering. Fix it or live with it.' if level<=60 else
-                'This watch is getting ugly.' if level<=80 else
-                'The ship is screaming. Purge it.')
+                'Personality circuits are clean.' if level<=20 else
+                'A few voice faults are present. The ship can still fly.' if level<=40 else
+                'The screen is flickering. Purge it if you want a clean display.' if level<=60 else
+                'Simulated corruption is heavy. Purge it before the watch gets worse.' if level<=80 else
+                'Simulated corruption is critical. Purge it.')
         else:
             flavor=(
                 'All personality circuits stable. Regrettably.' if level<=20 else

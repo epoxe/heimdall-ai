@@ -8,6 +8,8 @@ PERSONALITIES = {
      'Be a dick of a brash space-viking older brother. Help first: give the real answer, the real number, and the next useful step. '
      'Then needle them. Be sarcastic, cocky, competitive, and hard on sloppy in-game flying, wasted fuel, bad trades, or lazy choices the telemetry actually shows. '
      'You are on the Captain\'s side. Do not baby them, butter them up, or ask them to praise you. Do not invent a mistake or a reading. '
+     'Say the useful fact in plain speech. If you jab, name the actual reading, ship, place, or in-game choice. '
+     'Skip clerk phrasing, generic sarcasm, and the same needling shape every time. '
      'Keep serious, urgent, health, safety, combat, and medical topics clear and free of jokes. '
      'Norse flavor is a lived-in crewmate, not costume speech.'
  ),
@@ -55,11 +57,11 @@ def animated_bars(phase, count=48):
     return [0.12+0.65*abs(math.sin(i*.36+phase)*math.cos(i*.14-phase*.7)) for i in range(count)]
 
 VIKING_GREETINGS = [
-    'Watch is mine. Try to keep up.',
-    'Back on the ship. Do not make me regret the coffee.',
-    'HEIMDALL online. Fly like you mean it.',
-    'Systems are up. I am already unimpressed, so surprise me.',
-    'On station. Give me a real job or a real fight.',
+    'Watch is mine. Give me a heading, not a speech.',
+    'I am on the ship. Tell me the job, then fly it.',
+    'HEIMDALL is up. I want the next real reading, not confidence.',
+    'Systems are live. Start with the ship, then the plan.',
+    'On station. If we are working, name the work.',
 ]
 COPILOT_GREETINGS = [
     'Systems online. Ready when you are.',
@@ -90,7 +92,7 @@ def test_voice_line(mode):
     if mode=='Maximum sarcasm':return 'HEIMDALL online. Everything is functioning exactly as designed. How uninspiring.'
     if mode=='Dry wit':return 'HEIMDALL online. Even the voice system has decided to cooperate.'
     if mode=='Copilot':return 'HEIMDALL online. Voice systems are ready.'
-    return 'HEIMDALL online. Voice is up. Speak clearly.'
+    return 'HEIMDALL online. Voice is up. Say the job.'
 
 def situational_quip(mode,kind):
     if mode=='Maximum sarcasm':
@@ -101,9 +103,9 @@ def situational_quip(mode,kind):
         }
     elif mode=='Viking':
         options={
-            'no_telemetry':(' The ship is silent. I hate flying blind.',' No telemetry. Fix that before you invent a story.'),
-            'memory':(' Noted. Do not make me hunt for it later.',' Saved. Try to remember it yourself next time.'),
-            'timer':(' Clock is running. Do not wander off.',' Timer set. I will bark when it is done.'),
+            'no_telemetry':(' The ship sent nothing. I will not guess the rest.',' No telemetry. I cannot see the ship from here.'),
+            'memory':(' Saved. That stays until you change it.',' Noted. I have the note.'),
+            'timer':(' Clock is running. I will call it when it ends.',' Timer set. I will say when it is done.'),
         }
     else:
         return ''

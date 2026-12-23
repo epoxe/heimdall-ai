@@ -26,28 +26,34 @@ class Welcome:
         if professional:
             parts=['Welcome back.']
         elif viking:
-            parts=['You are back. Try not to embarrass the ship.']
+            parts=['You are back.']
         elif mode=='Maximum sarcasm':
             parts=['Hello and welcome back.']
         else:
             parts=['Hello and welcome back.']
-        parts.append('Current location: '+', '.join(names)+'.' if names else 'Current location not yet available.')
+        if names:
+            parts.append(('We are at '+', '.join(names)+'.') if viking else ('Current location: '+', '.join(names)+'.'))
+        else:
+            parts.append('Current location not yet available.')
         name=label(ship.get('name')) or label(ship.get('class_name'))
-        if name:parts.append(('You are in '+name+'.') if viking else ('Reported vessel: '+name+'.'))
+        if name:parts.append(('You are in the '+name+'.') if viking else ('Reported vessel: '+name+'.'))
         for key in ('Pilot','Hull','Shields'):
             value=values[key]
             if value is not None and (key=='Pilot' or name):parts.append(('Pilot health' if key=='Pilot' else key)+' at '+str(round(value*100))+' percent.')
         if not any(v is not None for v in values.values()):parts.append('Awaiting system status readings.')
         low=[key for key in ('Pilot','Hull','Shields') if _low(values,key) and (key=='Pilot' or name)]
         if viking and low:
-            parts.append('Deal with '+(' and '.join('pilot health' if k=='Pilot' else k.lower() for k in low))+' before you get clever.')
+            parts.append('Deal with '+(' and '.join('pilot health' if k=='Pilot' else k.lower() for k in low))+' before anything else.')
+        elif viking and name:
+            parts.append('The '+name+' is the ship you have. Fly that one.')
         elif viking:
-            parts.append('Let us see if today is the day you fly like you have done this before.')
+            parts.append('Ship state is not in yet. Wait for the reading.')
         elif professional:
             parts.append('Ready when you are.')
         else:
             parts.append("Let's get started.")
         if roast and viking and low:
-            parts.append('I am not carrying this ship for you.')
+            named=' and '.join(('pilot health' if k=='Pilot' else k.lower())+' at '+str(round(values[k]*100))+' percent' for k in low)
+            parts.append(named[0].upper()+named[1:]+(' are the job until those numbers move.' if len(low)>1 else ' is the job until that number moves.'))
         self.delivered=True
         return ' '.join(parts)

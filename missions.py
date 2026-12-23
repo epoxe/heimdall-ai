@@ -4,10 +4,10 @@ import re
 from dataclasses import dataclass
 
 PROGRESS = (
-    "Keep going. You are not done yet.",
-    "Progress. Do not celebrate like you already got paid.",
-    "Good. Now finish the rest without making a mess.",
-    "One more step. Try not to waste it.",
+    "That objective moved. The contract is still open.",
+    "Count went up. Stay on the work that is left.",
+    "One objective is done. The rest of the contract is not.",
+    "Progress is on the board. Finish what is still open.",
 )
 
 def clean(value, limit=240):
@@ -119,7 +119,7 @@ class Missions:
         if not self.available:return None
         if self.completion:
             _,current=self.completion;self.completion=None;self.last_spoken=now;self.last_completed_contract=current
-            return 'All tracked objectives completed for '+(current.title or 'the mission')+'! '+('Excellent work.' if professional else 'That is how it is done. Do not get smug.')
+            return 'All tracked objectives completed for '+(current.title or 'the mission')+'. '+('Excellent work.' if professional else 'The reported objectives are done. Leave the story until we are parked.')
         if not self.pending or now<self.pending[2]:return None
         kind,_,_,current=self.pending;self.pending=None;self.last_spoken=now
         parts=[sentence(('Mission tracked: '+(current.title or 'Unnamed contract')) if kind=='tracked' else 'Mission update: '+(current.title or 'Tracked contract'))]

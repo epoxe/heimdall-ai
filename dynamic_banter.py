@@ -32,7 +32,7 @@ SEAT_EXIT_FALLBACK='Ready when you are, Captain.'
 
 def seat_exit_fallback(mode=None, professional=False):
     if mode == 'Viking' and not professional:
-        return 'You are up. Do not wander off without a plan.'
+        return 'Out of the seat. Say what we are doing next.'
     return SEAT_EXIT_FALLBACK
 
 def credit_cue(kind,amount):
@@ -51,17 +51,17 @@ GUIDANCE = {
     'spend':'An observed decrease in in-game aUEC balance. React to the size: tiny or small with a subtle snarky aside, substantial with mock concern, huge with theatrical fiscal horror. The reason is unknown; do not claim a specific purchase, fine, item, or mistake.',
     'stress':"The game reports a sustained elevated pulse for the fictional pilot. Its cause is unknown. The pulse belongs to the pilot, not the ship. Use one restrained observation about the readout, the quiet watch, or the contrast between the pilot and a patient shipkeeper. No fitness, body, weight, food, panic, diagnosis, or medical advice. Do not connect it to G load, combat, or exertion unless that causal connection is explicitly known. Acknowledge or skip.",
     'mission':'The Captain has just completed every reported objective of a tracked contract. Deliver a triumphant, genuinely enthusiastic victory celebration, with proud camaraderie and optional subtle dark wit. Praise their success, do not roast or undermine them, do not repeat the already spoken completion notice or claim payment, rewards, or whole-contract server status. Refer to the mission context creatively if helpful. For Viking, pride may be grudging and competitive, but the win still stands.',
-    'idle':'The Captain has been quiet. Offer one observant aside about the quiet watch or a provided ship, location, fuel, door, lights, armistice, CrimeStat, or other supplied reading. If teasing_allowed is true, needle them. If teasing_allowed is false, do not insult or roast the Captain. Do not claim they made an actual mistake. Do not praise them.',
-    'thin_air':'The game reports the Captain is on foot or in EVA where the atmosphere is not breathable. Talk about that reported environment and any supplied oxygen percent. Do not diagnose, invent a leak, or claim they are dying.',
-    'open_door':'A ship door is reporting open while the ship is not landed. Mention the open door. Do not invent why it is open or claim anyone fell out.',
-    'hydrogen_thin':'Hydrogen fuel is reported low while the ship is flying. Use the supplied percent. Do not invent distance, a destination, or a cause.',
-    'quantum_thin':'Quantum fuel is reported low during alignment or travel. Use the supplied percent and destination only if present. Do not invent whether the jump will fail.',
-    'boost_spent':'Boost reserves are reported low while flying. Use the supplied percent. Do not invent a chase or combat.',
-    'empty_decoys':'Decoy countermeasures are reported at zero. Say that. Do not invent incoming missiles or a fight.',
-    'stealth_lights':'Stealth master mode is selected and the ship lights are reported on. Mention both facts. Do not claim anyone has spotted the ship.',
-    'armistice_heat':'The Captain is in a reported armistice zone with SCM mode and/or weapons power reported on. Mention the supplied facts. Do not invent a crime or claim shots were fired.',
-    'contract_clock':'A tracked contract has a reported deadline still more than five minutes away, and visible objectives are not all complete. Use the supplied remaining time, title, and objective counts only. Do not invent payment or failure.',
-    'wanted':'CrimeStat is reported above zero. Use the supplied number. Do not invent the crime, the bounty, or who is hunting them.',
+    'idle':'The Captain has been quiet. Offer one observant aside that names a provided ship, location, fuel, door, lights, armistice, CrimeStat, or other supplied reading. If no reading is supplied, stay on the quiet watch without inventing one. If teasing_allowed is true, the jab must use that supplied fact. If teasing_allowed is false, do not insult or roast the Captain. Do not claim they made an actual mistake. Do not praise them.',
+    'thin_air':'The game reports the Captain is on foot or in EVA where the atmosphere is not breathable. State that reported environment and any supplied oxygen percent in plain serious speech. No jokes, no jab, no diagnosis, no invented leak, and no claim they are dying.',
+    'open_door':'A ship door is reporting open while the ship is not landed. Say the door is open and the ship is not landed. Do not invent why it is open or claim anyone fell out. If teasing is allowed, one short practical jab is enough.',
+    'hydrogen_thin':'Hydrogen fuel is reported low while the ship is flying. Say the supplied percent. Do not invent distance, a destination, or a cause. If teasing is allowed, the jab must use that percent.',
+    'quantum_thin':'Quantum fuel is reported low during alignment or travel. Say the supplied percent and the destination only if present. Do not invent whether the jump will fail.',
+    'boost_spent':'Boost reserves are reported low while flying. Say the supplied percent. Do not invent a chase or combat.',
+    'empty_decoys':'Decoy countermeasures are reported at zero. Say that count. Do not invent incoming missiles or a fight.',
+    'stealth_lights':'Stealth master mode is selected and the ship lights are reported on. Say both facts. Do not claim anyone has spotted the ship.',
+    'armistice_heat':'The Captain is in a reported armistice zone with SCM mode and/or weapons power reported on. Say the supplied facts. Do not invent a crime or claim shots were fired.',
+    'contract_clock':'A tracked contract has a reported deadline still more than five minutes away, and visible objectives are not all complete. Say the supplied remaining time, title, and objective counts only. Do not invent payment or failure.',
+    'wanted':'CrimeStat is reported above zero. Say the supplied number. Do not invent the crime, the bounty, or who is hunting them.',
     'manual':'The Captain explicitly asked to be roasted. A savage but playful original insult about their fictional flying career.',
     'pull':"The measured G load is acceleration magnitude, not speed or a pulse. Notice the load in a precise, dry way, as a seasoned crewmate. Speak about the observed maneuver in the past tense, since playback can occur after it ends. Do not assert its direction, cause, combat, damage, blackout, or how the pilot feels. Measured numbers are optional and must match the supplied load. Do not celebrate or encourage pulling harder.",
     'ship':'React to the ship the Captain boarded. Small: a light note on its size. Medium: grudging respect. Large: impressed. Elite: genuinely pleased that we are moving up. Industrial, mining or salvage: a practical note about working for a living; respect substantial working ships. Unknown: dry observation without guessing its class.',
@@ -158,6 +158,7 @@ class DynamicBanter:
         prompt=(VOICE+' '+
                 ('Write ONE fresh, enthusiastic spoken celebration, 8 to 32 words, at most two sentences. The Captain should feel genuinely congratulated. ' if celebration else 'Write ONE fresh, punchy spoken departure remark, 3 to 20 words, at most two sentences. ' if departing else 'Write ONE fresh, punchy credit reaction, 3 to 32 words, at most two sentences. ' if financial else 'Write ONE new original spoken quip, 8 to 32 words, at most two sentences. Use the selected personality. Keep any teasing playful and grounded in the game. ')+
                 'No generic stock insults, canned catchphrases, recycled metaphors, stage directions, citations, markup, URLs, or a spoken laugh. '
+                'Name one supplied fact. Reject clerk status speech and a jab that would fit any situation. '
                 'Give the line a spoken cadence. Vary sentence openings. Use Captain sparingly. '+
                 ('The app will announce the exact credit change separately before your quip. Return ONLY the reaction, without repeating the amount or including numerical figures, account balances or invented monetary details. ' if financial else '')+
                 'Use only the provided game facts; never invent a location, ship, measurement, cause, or player action. '

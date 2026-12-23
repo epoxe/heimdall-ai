@@ -88,7 +88,7 @@ class MissionTests(unittest.TestCase):
         self.tick(0)
         self.tick(1,frame(done=2),ready=False)
         line=self.tick(2,no_contract())
-        self.assertIn('That is how it is done. Do not get smug.',line)
+        self.assertIn('The reported objectives are done. Leave the story until we are parked.',line)
         self.assertEqual(self.m.last_completed_contract.title,'Cargo delivery')
         self.assertEqual(self.m.last_completed_contract.counts,(2,2))
     def test_flightlog_defers_mission_but_tracks(self):
