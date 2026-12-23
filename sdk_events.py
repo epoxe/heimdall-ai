@@ -1,6 +1,6 @@
 """Read-only awareness based on the official 5.0.4 descriptor."""
 import time
-from dynamic_banter import Cue, context, SEAT_EXIT_FALLBACK
+from dynamic_banter import Cue, SEAT_EXIT_FALLBACK
 from ship_alerts import ratio
 class Awareness:
     def __init__(self):
@@ -37,7 +37,7 @@ class Awareness:
                 if not self.dead:
                     self.dead=True;self.downed=True;self.hull_previous=None
                     # Explicit death is stronger evidence than a zero-hull observation.
-                    self.reaction=(now+45,'death',context(frame))
+                    self.reaction=(now+45,'death',{})
                     self.pending=[x for x in self.pending if x[1]!='Pilot incapacitated. Medical assistance required.']
             elif kind in ('GAME_EVENT_TYPE_ACTOR_RESPAWN','GAME_EVENT_TYPE_ACTOR_SPAWN'):
                 self.downed=False;self.dead=False
@@ -49,8 +49,8 @@ class Awareness:
         hull=ratio(v.get('health'))
         if not self.dead and game.get('state') in (None,'GAME_STATE_IN_GAME') and now>=self.seat_grace_until and any(identity) and hull is not None:
             previous=self.hull_previous
-            if previous is not None and previous[0]==identity and now-previous[2]<3 and previous[1]>0 and hull==0 and roast and not professional and not (self.reaction and self.reaction[1]=='death'):
-                self.reaction=(now+45,'hull',context(frame))
+            if previous is not None and previous[0]==identity and now-previous[2]<3 and previous[1]>0 and hull==0 and not (self.reaction and self.reaction[1]=='death'):
+                self.reaction=(now+45,'hull',{})
             self.hull_previous=(identity,hull,now)
         else:
             self.hull_previous=None
@@ -61,7 +61,7 @@ class Awareness:
             if value!=old and (old is not None or initial) and line:note(line)
         op=state.get('operator_mode'); mode=str(op).removeprefix('ACTOR_OPERATOR_MODE_').lower().replace('_',' ')
         change('operator',op,f'{mode.capitalize()} operator mode active.' if mode in ('mining','salvage','scanning','refuel','turret','missile','flight','combat','quantum navigation') else None)
-        intox=a.get('vitals',{}).get('intoxication_level');change('intox',intox,('Intoxication level '+str(intox)+'.' if professional else 'Intoxication detected. Your judgment may be even more questionable than usual.') if intox else 'Intoxication cleared.',initial=bool(intox))
+        intox=a.get('vitals',{}).get('intoxication_level');change('intox',intox,(('Intoxication detected. Your judgment may be even more questionable than usual.' if roast and not professional else 'Intoxication level '+str(intox)+'.') if intox else 'Intoxication cleared.'),initial=bool(intox))
         gs=game.get('state');change('game',gs,{'GAME_STATE_LOADING':'Loading game session.','GAME_STATE_FRONT_END':'Main menu detected.','GAME_STATE_IN_GAME':'Game session active.'}.get(gs))
         boost=i.get('boost',{}).get('reserves'); low=boost<=.15 if isinstance(boost,(float,int)) else None
         change('boost',low,'Boost reserves low.' if low else None,initial=bool(low))
@@ -84,8 +84,9 @@ class Awareness:
         if ready and self.reaction:
             _,kind,facts=self.reaction;self.reaction=None
             if kind=='death':
-                return Cue(kind,facts) if roast and not professional else 'Pilot death detected.'
-            if roast and not professional:return Cue(kind,facts)
+                return 'Pilot death detected.'
+            if kind=='hull':
+                return 'Hull integrity zero.'
         if ready and self.pending:return self.pending.pop(0)[1]
         if self.pending_exit:
             expiry,cue=self.pending_exit

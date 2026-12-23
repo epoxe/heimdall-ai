@@ -54,6 +54,9 @@ class LoreTests(unittest.TestCase):
                 self.assertNotIn('The rest is in the terminal',spoken)
                 self.assertTrue(spoken.endswith(lesson.text.strip()[-35:]))
                 self.assertNotIn('Captain',text.split('.')[0])
+            spoken_full=narrate(lesson,False)
+            self.assertNotIn('the diplomat was not you',spoken_full)
+            self.assertNotIn('make you think your current ship',spoken_full)
     def test_handle_is_local_and_references_are_separate(self):
         with tempfile.TemporaryDirectory() as tmp:
             a=App.__new__(App)

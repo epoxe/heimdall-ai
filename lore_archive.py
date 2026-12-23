@@ -54,7 +54,7 @@ The important figure in what happened next was General Neal Socolovich. Born on 
 That experience became unusually valuable when humanity suddenly needed to communicate with a species it had never encountered. Socolovich helped negotiate the Interstellar Peace and Trade Accord between humanity and the Banu, the first agreement of its kind in human history.
 
 He retired in 2441 and went home to Angeli, where he pursued winemaking. The significance of his career lies in what he prevented. One mistaken encounter could have set humanity on a very different course. Instead, its earliest relationship with an extraterrestrial civilization developed around negotiated peace and commerce.""",
-"An accidental weapons discharge followed by competent diplomacy. Fortunately, the diplomat was not you, Captain."),
+"An accidental weapons discharge followed by competent diplomacy."),
 Lesson('levski','The Founding of Levski',('levski','nyx','delamar','peoples alliance','people s alliance','founding of levski'),('Vy2v4qgG4v-peoples-alliance','0GxoZnAGrg-delamar','0jGxP6kpG3-nyx-system'),
 """The origins of Levski lie in the authoritarian rule of Corsen Messer the Fifth. His government expanded the use of capital punishment and denied ordinary trial rights in political cases. A movement called the People's Alliance developed in response. Its members initially tried to improve society from within, organizing community assistance and nonviolent demonstrations.
 
@@ -83,7 +83,7 @@ Decades later, Roberts Space Industries constructed a colony ship named Artemis.
 The public response produced a wave of restrictions. When the United Nations of Earth formed in 2380, regulation of artificial intelligence was among the new government's early legislative subjects. The Artificial Intelligence Research and Production Restriction Act belongs to that historical context.
 
 The distinction between established evidence and public suspicion is essential here. Mars supplied a documented technological disaster. Artemis supplied a mystery. Together, they shaped a political climate in which artificial intelligence became deeply controversial.""",
-"An AI blamed for an unexplained disappearance. I would like to note, for the record, that I am not in charge of your flight controls."),
+"An AI blamed for an unexplained disappearance. The flight controls remain with the pilot."),
 Lesson('virgil','The Fall of Virgil',('virgil','fall of virgil','vanduul invasion of virgil'),('box5moyeoZ-fall-of-virgil',),
 """Virgil was once a frontier system with a promising future. Its planet Cyrene supported farming and tourism, and the system served as a departure point for an exploration initiative called Project Far Star. Its prospects changed as humanity's confrontation with the Vanduul intensified.
 
@@ -110,7 +110,7 @@ In 2782, with funding from his parents, he founded microTech. The young company 
 An acquisition of the business Empiric Education proved particularly important. It put Tobin on the path to creating the first mobiGlas, a product that helped transform microTech into one of the empire's largest companies. Its success led far beyond portable computing. When the government sold the worlds of Stanton, Tobin was instrumental in securing the system's fourth planet. Its cold environment made it attractive for large-scale computing infrastructure.
 
 Tobin personally supervised development of New Babbage before his death in 2912. So the device you use to manage contracts and navigation, and the city you visit on microTech, are connected by the history of one company's transformation from a struggling business into a planetary owner.""",
-"All that innovation, Captain, and we still spend half our lives looking for the right menu."),
+"All that innovation, and the mobiGlas still became the thing every pilot carries."),
 Lesson('invictus','The Origins of Invictus Launch Week',('invictus','fleet week','invictus launch week'),('0KnDxLpvkM-invictus-launch-week','ReJajXKelk-battle-of-idris-iv'),
 """Invictus Launch Week has its roots in the First Tevarin War, and the original event was less about showing off the fleet than about finding the people needed to crew it.
 
@@ -121,7 +121,7 @@ The military transports and gatherings of recruits also created opportunities fo
 In the modern empire, the event takes place in the final week of May. It marks a new recruitment cycle and recognizes the Navy's graduating officers and pilots. For citizens, it also offers a chance to see the ships that represent imperial military power.
 
 The historical progression is worth noticing. A practical wartime recruiting operation became an enduring public celebration of the institution that organized it. The festival has survived changes in government and centuries of shifting military priorities.""",
-"Once a recruiting drive, now a spectacular way to make you think your current ship is inadequate."),
+"Once a recruiting drive, now a fleet display that makes every hangar feel smaller."),
 Lesson('deacon','Deacon Messer and the Second Generation',('deacon','deacon messer','deacon messer two','second tevarin war'),('0j46m4BYge-deacon-messer-ii','V8gJ6ZwGqo-messer-era','V8gJv3nB3X-tevarin'),
 """Deacon Messer was born in 2567, the son of Ivar Messer and Delia Hassan. When his father died in 2592, Deacon inherited the position of Imperator. This succession confirmed that the new system created by his father was not merely the personal authority of a celebrated general. It had become a hereditary ruling institution.
 
@@ -130,7 +130,7 @@ Deacon's government increased the resources devoted to military affairs, extende
 The Second Tevarin War took place during his rule. The Tevarin, whose homeworld had been annexed after the first war, attempted to reclaim what they had lost. Their eventual defeat was followed by a profound cultural crisis, including the movement known as the Tevarin Purge, when many surviving Tevarin rejected aspects of their traditional culture.
 
 Deacon's reign lasted until 2628, although he lived until 2661. The period illustrates an important feature of the early Messer government. Expansion and material development could take place at the same time as growing political repression. Prosperity and freedom were not necessarily the same thing.""",
-"An empire capable of building worlds, Captain, and still astonishingly bad at governing the ones it already had."),
+"An empire capable of building worlds, and still astonishingly bad at governing the ones it already had."),
 )
 
 BY_KEY={lesson.key:lesson for lesson in LESSONS}

@@ -27,7 +27,7 @@ class DepartureTests(unittest.TestCase):
         self.assertIsNone(a.update(FRAME,[],1,now=3))
     def test_death_cancels_pending_exit(self):
         a=Awareness();a.update(FRAME,[event('LEAVE_SEAT')],1,now=1,ready=False)
-        self.assertEqual(a.update(FRAME,[event('DEAD')],1,now=2).kind,'death')
+        self.assertEqual(a.update(FRAME,[event('DEAD')],1,now=2),'Pilot death detected.')
         self.assertIsNone(a.update(FRAME,[],1,now=3))
     def test_professional_and_roast_disabled(self):
         for opts in ({'professional':True},{'roast':False}):

@@ -4,7 +4,7 @@ from pathlib import Path
 from voice_fx import WORLD_WEARY_DEFAULTS
 from session_stats import SessionStats
 
-DEFAULT = {'relationship_memory':True, 'copilot_advice':True, 'idiocracy_comedy':True, 'rsi_news':True, 'radio_volume':35, 'radio_commentary':True, 'laugh_sounds':True, 'mission_commentary':True, 'roast_banter':True, 'existential_drift':True, 'wake_words':['heimdall','heim doll','heim dal','heim dale','heimdahl','computer'], 'voice_mode':'Both', 'mic_device':None, 'ptt_vk':164, 'plan_model':'auto', 'tts_profile':'Gaming', 'tts_device':'CPU', 'voice_engine_migrated':True, 'speech_lead_ms':350, 'voice_volume':1.0, 'command_chirps':True, 'normal_voice_speed_migrated':True, 'voice_index':0, 'rate':175, 'direct_actions':True, 'controls_enabled':True, 'controls_default_on_migrated':True, 'control_editor_version':1, 'control_aliases':{}, 'vision_enabled':False, 'web_search':False, 'bindings':{'toggle landing gear':'n','toggle lights':'l','flight ready':'r','open mobi glass':'f1','open star map':'f2','request landing':'altleft+n','switch master mode':'b@0.65'}, 'telemetry_descriptor':'sc_official_5_0.desc', 'telemetry_auth_header':'authorization', 'telemetry_auth_bearer':True, **WORLD_WEARY_DEFAULTS, 'world_weary_migrated':True}
+DEFAULT = {'personality':'Copilot', 'relationship_memory':True, 'copilot_advice':True, 'idiocracy_comedy':True, 'rsi_news':True, 'radio_volume':35, 'radio_commentary':True, 'laugh_sounds':True, 'mission_commentary':True, 'roast_banter':True, 'existential_drift':True, 'wake_words':['heimdall','heim doll','heim dal','heim dale','heimdahl','computer'], 'voice_mode':'Both', 'mic_device':None, 'ptt_vk':164, 'plan_model':'auto', 'tts_profile':'Gaming', 'tts_device':'CPU', 'voice_engine_migrated':True, 'speech_lead_ms':350, 'voice_volume':1.0, 'command_chirps':True, 'normal_voice_speed_migrated':True, 'voice_index':0, 'rate':175, 'direct_actions':True, 'controls_enabled':True, 'controls_default_on_migrated':True, 'control_editor_version':1, 'control_aliases':{}, 'vision_enabled':False, 'web_search':False, 'bindings':{'toggle landing gear':'n','toggle lights':'l','flight ready':'r','open mobi glass':'f1','open star map':'f2','request landing':'altleft+n','switch master mode':'b@0.65'}, 'telemetry_descriptor':'sc_official_5_0.desc', 'telemetry_auth_header':'authorization', 'telemetry_auth_bearer':True, **WORLD_WEARY_DEFAULTS, 'world_weary_migrated':True}
 
 # New installations use the NorseLine audio selections. Keep the older
 # World-Weary preset and migrations intact for existing installations.
@@ -13,8 +13,17 @@ NEW_INSTALL_AUDIO = {'voice_engine':'kokoro','kokoro_voice':'bm_lewis',
     'tts_device':'CPU','speech_lead_ms':350}
 
 def load_config(path):
-    if not path.exists(): path.write_text(json.dumps(DEFAULT | NEW_INSTALL_AUDIO,indent=2),encoding='utf-8')
+    existed=path.exists()
+    if not existed: path.write_text(json.dumps(DEFAULT | NEW_INSTALL_AUDIO,indent=2),encoding='utf-8')
     saved=json.loads(path.read_text(encoding='utf-8'))
+    # Existing installs that never saved a personality were running the old
+    # Maximum sarcasm default. Keep that implicit choice. Do not rewrite a
+    # saved Professional mode or an explicit roast_banter value.
+    if existed and 'personality' not in saved:
+        saved['personality']='Maximum sarcasm'
+        tmp=path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(saved,indent=2),encoding='utf-8')
+        tmp.replace(path)
     # One-time upgrade from old default-off releases. Preserve all other
     # preferences; a later explicit controls_enabled=false remains respected.
     if not saved.get('controls_default_on_migrated',False):

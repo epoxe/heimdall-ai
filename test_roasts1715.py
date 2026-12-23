@@ -17,16 +17,16 @@ class DeathRoasts(unittest.TestCase):
     def tick(self,t,*events,ready=True,professional=False,roast=True,f=None,conn=1):
         return self.a.update(frame() if f is None else f,[event(e) for e in events],conn,ready,professional,t,roast)
     def test_confirmed_once_then_respawn(self):
-        self.assertEqual(self.tick(0,'DEAD').kind,'death')
+        self.assertEqual(self.tick(0,'DEAD'),'Pilot death detected.')
         self.assertIsNone(self.tick(1,'DEAD'))
         self.assertEqual(self.tick(2,'RESPAWN'),'Welcome back, Captain.')
-        self.assertEqual(self.tick(3,'DEAD').kind,'death')
+        self.assertEqual(self.tick(3,'DEAD'),'Pilot death detected.')
     def test_downed_not_dead(self):
         self.assertEqual(self.tick(0,'DOWNED'),'Pilot incapacitated. Medical assistance required.')
-        self.assertEqual(self.tick(1,'DEAD').kind,'death')
+        self.assertEqual(self.tick(1,'DEAD'),'Pilot death detected.')
     def test_alert_defers_reaction(self):
         self.assertIsNone(self.tick(0,'DEAD',ready=False))
-        self.assertEqual(self.tick(10).kind,'death')
+        self.assertEqual(self.tick(10),'Pilot death detected.')
         self.assertIsNone(self.tick(11,'DEAD'))
     def test_expired_or_reconnect(self):
         self.tick(0,'DEAD',ready=False)
@@ -39,20 +39,20 @@ class DeathRoasts(unittest.TestCase):
         self.tick(1,'RESPAWN')
         self.assertIsInstance(self.tick(2,'DEAD',roast=False),str)
     def test_death_with_no_frame(self):
-        self.assertEqual(self.tick(0,'DEAD',f={}).kind,'death')
+        self.assertEqual(self.tick(0,'DEAD',f={}),'Pilot death detected.')
         self.assertIsNone(self.tick(1,'DEAD',f={}))
     def test_ship_and_death_prioritize_death(self):
         self.tick(0,f=frame(.6))
         self.tick(1,f=frame(0),ready=False)
-        self.assertEqual(self.tick(2,'DEAD',f=frame(0)).kind,'death')
+        self.assertEqual(self.tick(2,'DEAD',f=frame(0)),'Pilot death detected.')
         self.assertIsNone(self.tick(3,f=frame(0)))
     def test_zero_hull_waits_then_single_reaction(self):
         self.assertIsNone(self.tick(0,f=frame(.6)))
         self.assertIsNone(self.tick(1,f=frame(0),ready=False))
-        self.assertEqual(self.tick(5,f=frame(0)).kind,'hull')
+        self.assertEqual(self.tick(5,f=frame(0)),'Hull integrity zero.')
         self.assertIsNone(self.tick(6,f=frame(0)))
         self.assertIsNone(self.tick(7,f=frame(.9)))
-        self.assertEqual(self.tick(8,f=frame(0)).kind,'hull')
+        self.assertEqual(self.tick(8,f=frame(0)),'Hull integrity zero.')
     def test_no_false_first_zero_missing_or_ship_change(self):
         self.assertIsNone(self.tick(0,f=frame(0)))
         self.tick(1,f=frame(.4))
@@ -75,10 +75,10 @@ class DeathRoasts(unittest.TestCase):
         self.tick(0,f=f);self.assertIsNone(self.tick(1,f=g))
     def test_ship_disabled(self):
         self.tick(0,f=frame(.5))
-        self.assertIsNone(self.tick(1,f=frame(0),roast=False))
+        self.assertEqual(self.tick(1,f=frame(0),roast=False),'Hull integrity zero.')
     def test_professional_change_before_delivery(self):
         self.tick(0,f=frame(.5));self.tick(1,f=frame(0),ready=False)
-        self.assertIsNone(self.tick(2,f=frame(0),professional=True))
+        self.assertEqual(self.tick(2,f=frame(0),professional=True),'Hull integrity zero.')
 
 class IdleRoasts(unittest.TestCase):
     def setUp(self):self.d=Drift(random.Random(42))

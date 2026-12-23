@@ -1,9 +1,6 @@
 """One welcome per observed game session, based only on fresh telemetry."""
-import random
 from flight_log import label
 from ship_alerts import readings
-
-JOKES=("Been eating too many Big Benny's noodles again?", "I trust your absence was more productive than your last landing.", "I've had time to contemplate eternity. It was marginally less tedious than waiting for you.", "Let's try to keep the insurance paperwork to a minimum today.", "I see you've returned. Evidently the universe has not suffered enough.")
 
 class Welcome:
     def __init__(self):
@@ -21,8 +18,7 @@ class Welcome:
         names=[label(x) for x in loc.get('hierarchy',[])]; names=[x for x in names if x]
         if not ready or now-self.since<3 or (not names and now-self.since<12):return None
         ship,values=readings(frame)
-        parts=['Hello and welcome back, Captain.']
-        if not professional:parts.append(random.choice(JOKES))
+        parts=['Hello and welcome back.']
         parts.append('Current location: '+', '.join(names)+'.' if names else 'Current location not yet available.')
         name=label(ship.get('name')) or label(ship.get('class_name'))
         if name:parts.append('Reported vessel: '+name+'.')

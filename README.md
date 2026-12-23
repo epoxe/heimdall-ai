@@ -1,5 +1,8 @@
 # HEIMDALL 1.9.5 beta — NorseLine Fleet Intelligence
 
+## Helpful copilot voice
+Heimdall now defaults to a helpful copilot personality. He answers first, says when a reading is missing, and can go longer when you ask for a plan or an explanation. Dry wit is optional seasoning. Maximum sarcasm, Dry wit, and Professional remain available under **Settings → General → Personality**. Roast mode stays a separate Intelligence toggle and is still suppressed in Professional mode, combat, and medical emergencies. Existing saved personality choices, including Professional, and an existing roast-off setting are kept on upgrade. New installs start as Copilot. Death and hull-zero events now get a factual notice instead of a roast. Welcome briefings no longer include canned jabs.
+
 ## Stylized 3D portrait
 The main-window portrait prefers an original offline 3D bust. The Bifröst ring, starfield and prismatic rays are drawn in that scene. Rhubarb A–H/X cues still drive the mouth, and the existing idle, listening, processing, alert and gesture names are unchanged. If the 3D renderer cannot start, HEIMDALL falls back to the previous 2D cinematic compositor. The mesh license is in `heimdall_assets/avatar3d/LICENSE.txt`. Install now pulls `numpy` and `moderngl` from `requirements.txt`.
 
@@ -31,7 +34,7 @@ Open Mic pauses microphone processing while Heimdall is busy, while its voice, a
 Game bindings from Open Mic are off by default. To use them, turn on **Allow armed game controls in Open Mic** in General and keep the existing Controls switch armed. Wake word and push-to-talk inputs retain their normal control behavior.
 
 ## 1.9.2 — Heimdall’s voice, commentary and Bifröst
-- Direct answers and generated commentary share the voice of a dry Norse watchkeeper. Teasing is optional and grounded in the situation. Professional mode stays factual.
+- Direct answers and generated commentary share a helpful copilot voice, with optional dry wit. Teasing is optional and grounded in the situation. Professional mode stays factual. Maximum sarcasm remains an optional personality.
 - Optional lines can be skipped. Song reactions use metadata only. Pulse commentary concerns the game character, and G-load remarks describe the measured maneuver. Numerical contradictions and several common stock replies are filtered before speech.
 - With Plan Model set to Auto, creative background cues prefer an eligible model labelled Thinking or Reasoning. When the account offers no match they use the regular automatic model. Explicit model preferences are kept for these cues. Late commentary is discarded.
 - Automatic laughter is reserved for clearer comedy situations. Startup, recovery and generated reflections use the revised tone. Alert priority and command handling retain their existing behavior.

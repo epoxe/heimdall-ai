@@ -30,9 +30,9 @@ class FlightLog:
             peaks=self.data['peaks']; return max(8.,.9*sum(peaks)/len(peaks)) if peaks else 8.
     def seat_transition(self):
         with self.lock:self.last=None;self.peak=self.peak_since=None
-    def update(self,frame,connection,ready=True,professional=False,now=None,mission_ready=True,mission_commentary=True,mission_updates=()):
-        with self.lock: return self._update(frame,connection,ready,professional,time.monotonic() if now is None else now,mission_ready,mission_commentary,mission_updates)
-    def _update(self,frame,connection,ready,professional,now,mission_ready,mission_commentary,mission_updates):
+    def update(self,frame,connection,ready=True,professional=False,now=None,mission_ready=True,mission_commentary=True,mission_updates=(),roast=True):
+        with self.lock: return self._update(frame,connection,ready,professional,time.monotonic() if now is None else now,mission_ready,mission_commentary,mission_updates,roast)
+    def _update(self,frame,connection,ready,professional,now,mission_ready,mission_commentary,mission_updates,roast=True):
         for at,change in mission_updates:self.missions.observe(change,connection,at,mission_commentary)
         self.missions.observe(frame,connection,now,mission_commentary)
         if connection!=self.connection or not frame:
@@ -66,7 +66,7 @@ class FlightLog:
             if type(c) is int and 0<=c<=100:
                 if self.crime is not None and c!=self.crime:
                     line=f'CrimeStat {"increased" if c>self.crime else "decreased"} to level {c}.' if c else 'CrimeStat cleared.'
-                    if not professional: line+=' '+('Diplomacy remains a struggle.' if c>self.crime else 'A rare improvement in our reputation.')
+                    if roast and not professional: line+=' '+('Diplomacy remains a struggle.' if c>self.crime else 'A rare improvement in our reputation.')
                     note('crime',line)
                 self.crime=c
         else: self.loc=None;self.pending.pop('location',None)
