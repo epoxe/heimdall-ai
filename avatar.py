@@ -1,12 +1,14 @@
-"""Photorealistic Norse gatekeeper avatar — randomized gestures and responsive expressions.
+"""Stylized 3D gatekeeper portrait with a 2D cinematic fallback.
 
-The animation director runs on the existing Tk refresh loop. No media player,
-network call, extra thread or new dependency is required.
+The animation director runs on the existing Tk refresh loop. The preferred
+renderer draws an offline 3D bust into the portrait canvas. If that renderer
+cannot start, the previous 2D compositor is used unchanged.
 """
 import json
 import math
 import random
 import struct
+import sys
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -15,7 +17,7 @@ from avatar_layers import MOUTH_STEPS, RING_STEPS, RING_SECONDS
 import cinematic_avatar as cinema
 
 N = 256
-ASSETS = Path(__file__).with_name('heimdall_assets')
+ASSETS = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent)) / 'heimdall_assets'
 GESTURES = {
     'blink': 'Blink', 'scan_left': 'Scan port', 'scan_right': 'Scan starboard',
     'curiosity': 'Curious', 'thinking': 'Thinking', 'disappointed': 'Disappointed',
@@ -149,15 +151,22 @@ class IdleDirector:
         return 'idle'
 
 class PixelAvatar:
-    """Backwards-compatible avatar class, now rendering photographic sprites."""
-    def __init__(self,canvas,color=None,pixel=1,photo_factory=None,rng=None):
+    """Backwards-compatible avatar class. Prefers the stylized 3D bust."""
+    def __init__(self,canvas,color=None,pixel=1,photo_factory=None,rng=None,prefer_3d=True):
         self.canvas=canvas;self.size=N*pixel;self.photo_factory=photo_factory or ImageTk.PhotoImage
         self.photo=None;self.item=None;self.last=None;self.photos={}
         self.state=None;self.state_since=0.;self.alerting=False;self.alert_since=0.
         self.current_sprite='idle';self.current_gesture=None;self.director=IdleDirector(rng)
         self.last_level=0.; self.mouth_level=0.; self.mouth_step=0; self.last_render_time=None
-        # Load the atlas now; individual frames cache lazily as used.
+        self.mode_3d=False; self.renderer3d=None
+        # Load the atlas now so the 2D fallback can paint immediately.
         source_sprite('idle')
+        if prefer_3d:
+            try:
+                from avatar3d import Avatar3D
+                self.renderer3d=Avatar3D(); self.mode_3d=True
+            except Exception:
+                self.renderer3d=None; self.mode_3d=False
     def set_size(self,size):
         size=max(128,min(512,int(size)))
         if size!=self.size:
@@ -203,12 +212,28 @@ class PixelAvatar:
             pose='pose_X.webp'
         elif state=='chirp':pose='pose_X.webp'
         else:pose='gesture_'+name+'.webp' if name!='idle' else 'pose_X.webp'
-        angle=int((now%cinema.GATE_PERIOD)/cinema.GATE_PERIOD*720)%720
-        key=(pose,angle,cinema.bifrost_rays.phase(now))
+        if self.mode_3d:
+            gesture_elapsed=max(0.,now-self.director.started) if self.current_gesture else elapsed
+            tick=int(now*cinema.FPS)
+            key=('3d',self.size,state,self.current_gesture,tick,bool(viseme_track),cinema.bifrost_rays.phase(now))
+        else:
+            angle=int((now%cinema.GATE_PERIOD)/cinema.GATE_PERIOD*720)%720
+            key=(pose,angle,cinema.bifrost_rays.phase(now))
         if key==self.last:return
         photo=self.photos.get(key)
         if photo is None:
-            frame=cinema.frame(pose,self.size,now)
+            frame=None
+            if self.mode_3d:
+                try:
+                    frame=self.renderer3d.render(self.size,now,state=state,gesture=self.current_gesture or ('laugh' if state=='laugh' else None),elapsed=gesture_elapsed if self.mode_3d else elapsed,viseme_track=viseme_track,speaking=state=='speech')
+                except Exception:
+                    self.mode_3d=False
+                    try:self.renderer3d.close()
+                    except Exception:pass
+                    self.renderer3d=None
+                    frame=None
+            if frame is None:
+                frame=cinema.frame(pose,self.size,now)
             photo=self.photo_factory(frame,master=self.canvas)
             if len(self.photos)>=72:self.photos.pop(next(iter(self.photos)))
             self.photos[key]=photo

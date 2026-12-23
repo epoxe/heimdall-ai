@@ -48,5 +48,7 @@ class HeimdallAnimationTests(unittest.TestCase):
         with Image.open(p/'heimdall_assets/heimdall.ico') as im:self.assertIn((256,256),im.ico.sizes())
         script=(p/'Build_EXE.bat').read_text()
         self.assertIn('--add-data "heimdall_assets;heimdall_assets"',script)
+        self.assertIn('heimdall_bust.npz',script)
+        self.assertIn('--collect-all moderngl',script)
         self.assertIn('heimdall_sprite_atlas.png',script)
         self.assertIn('--icon "heimdall_assets\\heimdall.ico"',script)

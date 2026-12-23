@@ -1,5 +1,8 @@
 # HEIMDALL 1.9.5 beta — NorseLine Fleet Intelligence
 
+## Stylized 3D portrait
+The main-window portrait prefers an original offline 3D bust. The Bifröst ring, starfield and prismatic rays are drawn in that scene. Rhubarb A–H/X cues still drive the mouth, and the existing idle, listening, processing, alert and gesture names are unchanged. If the 3D renderer cannot start, HEIMDALL falls back to the previous 2D cinematic compositor. The mesh license is in `heimdall_assets/avatar3d/LICENSE.txt`. Install now pulls `numpy` and `moderngl` from `requirements.txt`.
+
 A full rebrand of WRAITH 1.7.39 for Windows, not a separate reduced-function prototype.
 
 ## Upgrade (recommended)
@@ -123,7 +126,7 @@ The %LOCALAPPDATA%\EPOXE AI directory and legacy Windows Credential Manager targ
 Historical release documentation (including previous setup details) is in release_history/. Its old WRAITH-specific filenames and instructions are retained as historical reference only.
 
 ## Notes
-This release is a 2D sprite-based avatar, not a real-time 3D rig. The Windows executable must be built on Windows. Live microphone recognition, radio playback, Windows UI and game connectivity require a Windows/Star Citizen test.
+The preferred portrait is a stylized real-time 3D bust, with the 2D cinematic compositor kept as a fallback. The Windows executable must be built on Windows. Live microphone recognition, radio playback, Windows UI and game connectivity require a Windows/Star Citizen test.
 
 ## Automated verification
 500 regression tests passed in the packaging workspace, including pre-rendered clip availability, ring occlusion, phoneme-cue timing, CRT exclusion and earlier features. Windows hardware and EXE build remain unverified.

@@ -4,6 +4,8 @@ sounddevice>=0.5,<1
 pyttsx3>=2.98,<3
 pydirectinput==1.0.4
 Pillow>=10,<13
+numpy>=1.26,<3
+moderngl>=5.10,<6
 grpcio>=1.60,<2
 protobuf>=5,<7
 pyinstaller>=6,<7

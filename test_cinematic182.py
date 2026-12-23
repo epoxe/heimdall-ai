@@ -46,7 +46,7 @@ class CinematicTests(unittest.TestCase):
         self.assertEqual(energy_aligned(bytes(16000),8000,'silence'),((0,1.,'X'),))
         with self.assertRaises(ValueError):validate_cues({'mouthCues':[{'start':0,'end':2,'value':'Z'}]},2)
     def test_actual_player_uses_timed_pose(self):
-        a=PixelAvatar(Mock(),photo_factory=Mock())
+        a=PixelAvatar(Mock(),photo_factory=Mock(),prefer_3d=False)
         cues=((0,.5,'A'),(.5,1,'D'),(1,1.5,'F'))
         a.render(now=.8,speaking=True,level=.001,viseme_track=(cues,0))
         im=a.photo_factory.call_args.args[0]
