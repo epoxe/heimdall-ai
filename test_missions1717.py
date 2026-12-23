@@ -83,12 +83,12 @@ class MissionTests(unittest.TestCase):
         self.tick(0,enabled=False)
         self.assertIsNone(self.tick(1,enabled=True))
         line=self.tick(2,frame(done=2),professional=True)
-        self.assertTrue(line.endswith('Excellent work, Captain.'))
+        self.assertTrue(line.endswith('Excellent work.'))
     def test_confirmed_success_preserves_contract_for_dynamic_celebration(self):
         self.tick(0)
         self.tick(1,frame(done=2),ready=False)
         line=self.tick(2,no_contract())
-        self.assertIn('Outstanding work, Captain!',line)
+        self.assertIn('That is how it is done. Do not get smug.',line)
         self.assertEqual(self.m.last_completed_contract.title,'Cargo delivery')
         self.assertEqual(self.m.last_completed_contract.counts,(2,2))
     def test_flightlog_defers_mission_but_tracks(self):

@@ -84,6 +84,7 @@ The public response produced a wave of restrictions. When the United Nations of 
 
 The distinction between established evidence and public suspicion is essential here. Mars supplied a documented technological disaster. Artemis supplied a mystery. Together, they shaped a political climate in which artificial intelligence became deeply controversial.""",
 "An AI blamed for an unexplained disappearance. The flight controls remain with the pilot."),
+
 Lesson('virgil','The Fall of Virgil',('virgil','fall of virgil','vanduul invasion of virgil'),('box5moyeoZ-fall-of-virgil',),
 """Virgil was once a frontier system with a promising future. Its planet Cyrene supported farming and tourism, and the system served as a departure point for an exploration initiative called Project Far Star. Its prospects changed as humanity's confrontation with the Vanduul intensified.
 
@@ -92,7 +93,7 @@ After Orion was lost in 2712, imperial forces withdrew toward Tiber. The nearby 
 In January of 2737, after the loss of Tiber, the Vanduul followed retreating imperial forces into Virgil. The system could not be successfully defended, and it was ceded to the invaders. The Navy nevertheless covered the escape of a very large civilian population.
 
 What makes Virgil historically important is the transformation from an ambitious expansion project into a humanitarian emergency. The loss was not simply a change in territorial ownership. An entire civilian economy, with communities built around the expectation of continued growth, was uprooted. It is an example of how quickly the promise of frontier expansion can become the responsibility of evacuating those who believed in it.""",
-""),
+"Frontier promises die fast when the line breaks."),
 Lesson('lostsquad','The Lost Squad and Caliban',('caliban','lost squad','squadron 89','squadron eighty nine','fall of caliban'),('0Gz5BNmPqo-squadron-88','0OaBMgylww-lost-squad-show','R4ZGmKnA9O-blackwater'),
 """The eighty-ninth Logistic Support Squadron was formed in 2608, originally to support the operations of other Navy units and facilities. It was not founded as a legendary combat formation. Its work was the less glamorous but essential business of logistics. The unit was assigned to Caliban in 2792.
 
@@ -101,7 +102,7 @@ In 2884, the Vanduul invaded the system. The squadron became famous because it d
 One of the locations connected with those events was Blackwater, a district on Crion. Before the attack it had been associated with local workers, commerce, and a growing informal market. During the invasion, the squadron operated from improvised landing areas there.
 
 Decades later, the fictionalized Spectrum drama Lost Squad premiered in 2944, bringing the events to a new audience. Its existence shows how a military episode became cultural history. The people of Caliban were not merely a statistic in an account of a lost system, and the crew of a logistics unit became remembered for the civilians they helped escape.""",
-""),
+"A logistics squadron held long enough for people to run. That is the job."),
 Lesson('tobin','Magnus Tobin and the mobiGlas',('magnus tobin','tobin','microtech','mobiglas','new babbage'),('RkGZqr8yNQ-magnus-tobin','RX3lKBA3dq-stanton-system'),
 """Magnus Tobin, born in 2756, did not begin his career by owning a planet. He initially worked in his family's textile enterprise, where improvements to its technical operations dramatically increased profitability.
 
@@ -184,7 +185,7 @@ class LoreArchive:
         except OSError:return False
 
 def narrate(lesson,professional=False):
-    intro='History archive. '+lesson.title+'.' if professional else 'Very well, Captain. Let us consult the historical archives. Today, '+lesson.title+'.'
+    intro='History archive. '+lesson.title+'.' if professional else 'Listen up. History lesson: '+lesson.title+'.'
     return intro+'\n\n'+lesson.text+(' '+lesson.quip if lesson.quip and not professional else '')
 
 def references(lesson):

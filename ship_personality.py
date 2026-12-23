@@ -36,6 +36,6 @@ def reaction(state,rng,professional=False,last=None,roast=True):
     info=classify(state)
     if info is None:return None
     group,ship=info
-    if professional or not roast:return f'{ship} detected. Ready for your next assignment.'
+    if professional:return f'{ship} detected. Ready for your next assignment.'
     from dynamic_banter import Cue
     return Cue('ship',{'ship':ship,'ship_group':group})

@@ -95,8 +95,14 @@ class FlightLog:
             explicit=state in (1,2,3,5,'QUANTUM_TRAVEL_STATE_OFF','QUANTUM_TRAVEL_STATE_IDLE','QUANTUM_TRAVEL_STATE_ALIGNING','QUANTUM_TRAVEL_STATE_COOLDOWN')
             if self.jump_missing_since is None:self.jump_missing_since=now
             if explicit or now-self.jump_missing_since>=3:
+                arrived=self.jump_spoken
                 self.jump=self.jump_spoken=False;self.jump_since=self.jump_missing_since=None;self.jump_details=(False,False)
                 self.pending.pop('quantum',None)
+                if arrived:
+                    line='Quantum transit complete.'
+                    if self.loc:line+=' Reported location: '+self.loc+'.'
+                    else:line+=' Location not yet reported.'
+                    note('arrival',line)
         model=label(s.get('class_name')); ship=s.get('type') in (1,'VEHICLE_TYPE_SPACESHIP')
         pilot=a.get('crew_role') in (1,'ACTOR_CREW_ROLE_PILOT'); aboard=bool(model and ship and a.get('crew_role') in (1,2,3,'ACTOR_CREW_ROLE_PILOT','ACTOR_CREW_ROLE_GUNNER','ACTOR_CREW_ROLE_CREW'))
         speed=i.get('speed'); landed=f.get('state',{}).get('is_landed') if 'state' in f else None
@@ -126,7 +132,7 @@ class FlightLog:
         for k,(until,line) in list(self.pending.items()):
             if now>until: del self.pending[k]
         if ready:
-            for k in ('quantum','crime','location'):
+            for k in ('quantum','crime','location','arrival'):
                 if k in self.pending:
                     # Never speak stale ETA for a temporarily missing quantum field.
                     if k=='quantum':

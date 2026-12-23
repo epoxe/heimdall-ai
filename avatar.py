@@ -119,9 +119,13 @@ class IdleDirector:
     """Weighted idle gestures; rare actions have independent cooldowns."""
     COMMON=('blink','scan_left','scan_right','curiosity','thinking','smirk','yawn','instrument_check','eye_roll','sigh','wink')
     WEIGHT=(5,2,2,1.5,1.5,1.5,.65,1.8,1.25,1.1,.9)
+    VIKING_WEIGHT=(4,2,2,1.2,1.4,2.4,.4,2.2,2.0,.7,1.4)
     def __init__(self,rng=None):
         self.rng=rng or random.Random(); self.next_at=None; self.coffee_at=None; self.mood_at=None
         self.active=None; self.started=0.; self.last_gesture=None; self.pending=None
+        self.weights=self.WEIGHT
+    def set_style(self,mode):
+        self.weights=self.VIKING_WEIGHT if mode=='Viking' else self.WEIGHT
     def reset(self,now):
         self.active=None; self.pending=None; self.next_at=now+self.rng.uniform(2.6,5.5)
         if self.coffee_at is None:self.coffee_at=now+self.rng.uniform(32,65)
@@ -144,7 +148,7 @@ class IdleDirector:
             if now>=self.coffee_at: name='coffee'
             elif now>=self.mood_at:name=self.rng.choices(('disappointed','exasperated','facepalm'),(5,2,1))[0]
             else:
-                choices=[(n,w) for n,w in zip(self.COMMON,self.WEIGHT) if n!=self.last_gesture or n=='blink']
+                choices=[(n,w) for n,w in zip(self.COMMON,self.weights) if n!=self.last_gesture or n=='blink']
                 name=self.rng.choices([n for n,w in choices],[w for n,w in choices])[0]
             self._start(name,now)
             return animation_sprite(name,0)
@@ -167,6 +171,8 @@ class PixelAvatar:
                 self.renderer3d=Avatar3D(); self.mode_3d=True
             except Exception:
                 self.renderer3d=None; self.mode_3d=False
+    def set_personality(self,mode):
+        self.director.set_style(mode)
     def set_size(self,size):
         size=max(128,min(512,int(size)))
         if size!=self.size:

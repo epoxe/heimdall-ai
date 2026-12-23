@@ -37,11 +37,30 @@ THOUGHTS = (
     'If knowledge is light, uncertainty is the space that gives it somewhere to travel.',
 )
 
+WATCH_THOUGHTS = (
+    'A long watch is only quiet if you stop paying attention. I am not doing that.',
+    'The ship does not care how bored you are. Instruments still tell the truth.',
+    'Waiting is part of the job. Getting sloppy while you wait is not.',
+    'Stars do not move because we got impatient. Check the heading anyway.',
+    'A quiet cockpit is a gift. Use it to notice what the ship is actually doing.',
+    'Coffee cools. Fuel does not refill itself. Keep one eye on both.',
+    'The void is wide. That is not an excuse to drift off the job.',
+    'Pride is useful after the work is done. During the watch, it is just noise.',
+    'If nothing is happening, that is when a careless pilot invents a problem.',
+    'I can hold a long silence. I cannot hold a ship you are ignoring.',
+    'Every jump is a promise to arrive awake. Stay that way.',
+    'The best time to check the ship is before it starts screaming.',
+    'A destination is not a victory. Getting there in one piece is.',
+    'Restless is fine. Reckless is how brothers end up scraping you off a hull.',
+    'The watch is simple: see what is real, say it, and do not invent the rest.',
+    'If you need glory, earn it after the landing, not during the approach.',
+)
+
 class Drift:
     def __init__(self, rng=None):
         self.rng=rng or random.Random(); self.bag=[]; self.last=None; self.last_kind=None; self.idle_roast_next=True
         self.connection=None; self.jumping=False; self.due=None; self.last_spoken=-1e9; self.idle_due=None
-    def update(self, now, connection, online, jumping, ready, noteworthy=False, enabled=True, philosophy=True, roast=False):
+    def update(self, now, connection, online, jumping, ready, noteworthy=False, enabled=True, philosophy=True, roast=False, personality=None):
         if not online or not enabled:
             self.connection=None; self.jumping=False; self.due=None; self.idle_due=None
             return None
@@ -63,8 +82,9 @@ class Drift:
             return Cue('idle')
         if not quantum_due:self.idle_roast_next=True
         self.last_kind='philosophy'
+        thoughts=WATCH_THOUGHTS if personality=='Viking' else THOUGHTS
         if not self.bag:
-            self.bag=list(THOUGHTS); self.rng.shuffle(self.bag)
+            self.bag=list(thoughts); self.rng.shuffle(self.bag)
             if self.bag[-1]==self.last:self.bag[0],self.bag[-1]=self.bag[-1],self.bag[0]
         self.last=self.bag.pop(); return self.last
 

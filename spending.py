@@ -23,4 +23,4 @@ class Spending:
         if not ready or now<self.next_line or (now-self.changed<2 and now-self.started<8):return
         amount=self.pending;self.pending=0;self.next_line=now+15
         cue=credit_cue('spend',amount)
-        return ('spend_big' if amount>=250000 else 'spend',credit_summary(cue) if professional or not roast else cue)
+        return ('spend_big' if amount>=250000 else 'spend',credit_summary(cue) if professional else cue)

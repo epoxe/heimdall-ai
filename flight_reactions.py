@@ -33,7 +33,7 @@ def observed(frame):
                   'g_safe':availability(settings,'ifcs_g_safe'),
                   'master':MODES.get(v.get('master_mode',{}).get('mode'))}
 
-def response(key,value,professional):
+def response(key,value,professional,mode=None):
     lines={
         'gear': ('Landing gear fully deployed.','Landing gear retracted.'),
         'landed': ('Touchdown confirmed.','Liftoff confirmed.'),
@@ -43,9 +43,13 @@ def response(key,value,professional):
     if key=='master':
         return {'NAV':'Navigation master mode selected.','SCM':'Combat maneuvering master mode selected.','Stealth':'Stealth master mode selected.'}[value]
     if key=='landed' and value and not professional:
-        return 'Touchdown confirmed, Captain. The landing gear appreciates your restraint.'
+        if mode=='Viking':
+            return 'Touchdown confirmed. We are on the ground. Check the ship before you wander off.'
+        return 'Touchdown confirmed.'
     if key=='coupled' and not value and not professional:
-        return 'Decoupled flight mode active. Momentum is your responsibility now, Captain.'
+        if mode=='Viking':
+            return 'Decoupled. Momentum is on you now.'
+        return 'Decoupled flight mode active. Momentum is your problem now.'
     return lines[key][0 if value else 1]
 
 class FlightReactions:
@@ -54,7 +58,7 @@ class FlightReactions:
         self.last={};self.next_at=0.
     def reset(self):
         self.identity=None;self.stable.clear();self.candidate.clear();self.pending.clear()
-    def update(self,frame,connection,*,ready=True,enabled=True,danger=False,professional=False,now=None):
+    def update(self,frame,connection,*,ready=True,enabled=True,danger=False,professional=False,now=None,mode=None):
         now=time.monotonic() if now is None else now
         ident,values=observed(frame)
         if not enabled or ident is None:
@@ -89,4 +93,4 @@ class FlightReactions:
         for key in ('landed','g_safe','gear','coupled','master'):
             if key in self.pending:
                 value,_=self.pending.pop(key);self.last[key]=now;self.next_at=now+GLOBAL_GAP
-                return response(key,value,professional)
+                return response(key,value,professional,mode)

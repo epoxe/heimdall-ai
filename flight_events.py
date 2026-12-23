@@ -75,7 +75,7 @@ class Flight:
         self.pending=None
 
         if kind=='pull':
-            if professional or not roast:
+            if professional:
                 self.last=f'High acceleration. {model:.1f} gees.'
             else:
                 self.last=Cue('pull',dict(context(frame),measured_peak_g=round(model,1),maneuver_active=self.high))

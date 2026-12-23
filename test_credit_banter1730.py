@@ -17,10 +17,16 @@ class CreditBanterTests(unittest.TestCase):
     def test_credit_earnings_no_roast_factual(self):
         e=Engagement();cfg={'roast_banter':False}
         e.update(frame(money=10000),cfg,now=0);e.update(frame(money=19250),cfg,now=1)
-        self.assertEqual(e.update(frame(money=19250),cfg,now=3),('profit','9,250 credits received.'))
-    def test_spending_no_roast_factual(self):
+        kind,payload=e.update(frame(money=19250),cfg,now=3)
+        self.assertEqual(kind,'profit');self.assertEqual(payload.facts['amount_auec'],9250)
+    def test_spending_no_roast_still_reacts(self):
         s=Spending();s.update(frame(money=20000),now=0);s.update(frame(money=10000),now=1)
-        self.assertEqual(s.update(frame(money=10000),now=3,roast=False),('spend','10,000 credits spent.'))
+        kind,payload=s.update(frame(money=10000),now=3,roast=False)
+        self.assertEqual(kind,'spend');self.assertEqual(payload.facts['amount_auec'],10000)
+    def test_professional_credit_stays_factual(self):
+        e=Engagement();cfg={'roast_banter':False}
+        e.update(frame(money=10000),cfg,now=0);e.update(frame(money=19250),cfg,now=1)
+        self.assertEqual(e.update(frame(money=19250),cfg,now=3,professional=True),('profit','9,250 credits received.'))
     def test_pending_earnings_and_spend_not_dropped_while_busy(self):
         for tracker,direction in ((Spending(),-1),(Engagement(),1)):
             def update(n,t,ready):
@@ -69,6 +75,7 @@ class CreditBanterTests(unittest.TestCase):
         a.telemetry.connection_generation=2
         self.assertFalse(a.banter_valid(req,time.monotonic(),f.frame))
     def test_conversation_personality_default_wit_preserves_serious_mode(self):
+        self.assertIn('useful answer first',personality_prompt('Viking'))
         self.assertIn('useful answer first',personality_prompt('Copilot'))
         self.assertIn('useful answer first',personality_prompt('Maximum sarcasm'))
         self.assertIn('Avoid jokes',personality_prompt('Professional'))

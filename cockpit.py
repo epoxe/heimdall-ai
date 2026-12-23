@@ -1,9 +1,16 @@
 import math, struct, random
 from heimdall_voice import VOICE
 
-DEFAULT_PERSONALITY = 'Copilot'
+DEFAULT_PERSONALITY = 'Viking'
 
 PERSONALITIES = {
+ 'Viking': (
+     'Be a brash space-viking older brother. Help first: give the real answer, the real number, and the next useful step. '
+     'Then you may be blunt, cocky, competitive, and hard on sloppy in-game flying, wasted fuel, bad trades, or lazy choices. '
+     'You are on the Captain\'s side. Do not baby them. Do not invent a mistake or a reading. '
+     'Keep serious, urgent, health, safety, combat, and medical topics clear and free of jokes. '
+     'Norse flavor is a lived-in crewmate, not costume speech.'
+ ),
  'Copilot': (
      'Be a helpful copilot. Answer the question first, in ordinary spoken English. '
      'If a reading is missing, say so. If a next step is obvious, offer it. '
@@ -29,7 +36,12 @@ def personality_prompt(mode,roast=False):
         return base+' '+VOICE+' Avoid jokes, teasing, and comic asides.'
     help_first=' Give the actual useful answer first. Let wit follow only when it fits. Never insult other people.'
     if roast:
-        tone='sharp, dark, dry, occasionally profane' if mode=='Maximum sarcasm' else 'gentle and dry'
+        if mode=='Viking':
+            tone='sharp, cocky, blunt, occasionally profane'
+        elif mode=='Maximum sarcasm':
+            tone='sharp, dark, dry, occasionally profane'
+        else:
+            tone='gentle and dry'
         return base+' '+VOICE+help_first+(' In-game roasting is on. For this reply, if the subject is lighthearted Star Citizen gameplay, answer usefully first. If the details earn it, you may add one short original '+tone+' jab about fictional piloting, logistics, tactics or in-game choices. Never invent a mistake or telemetry. No personal real-world traits, protected characteristics, threats, real-world distress or insults toward other players. Do not tease on urgent, sensitive or serious questions.')
     return base+' '+VOICE+help_first+' Do not roast the Captain in this reply.'
 
@@ -41,6 +53,13 @@ def pcm_bars(data, count=48):
 def animated_bars(phase, count=48):
     return [0.12+0.65*abs(math.sin(i*.36+phase)*math.cos(i*.14-phase*.7)) for i in range(count)]
 
+VIKING_GREETINGS = [
+    'Watch is mine. Try to keep up.',
+    'Back on the ship. Do not make me regret the coffee.',
+    'HEIMDALL online. Fly like you mean it.',
+    'Systems are up. I am already unimpressed, so surprise me.',
+    'On station. Give me a real job or a real fight.',
+]
 COPILOT_GREETINGS = [
     'Systems online. Ready when you are.',
     'Welcome aboard. Tell me what you need.',
@@ -62,19 +81,29 @@ def startup_greeting(mode):
     if mode=='Professional': return 'Systems online. Ready for instructions.'
     if mode=='Maximum sarcasm': return random.choice(SARCASM_GREETINGS)
     if mode=='Dry wit': return random.choice(DRY_GREETINGS)
-    return random.choice(COPILOT_GREETINGS)
+    if mode=='Copilot': return random.choice(COPILOT_GREETINGS)
+    return random.choice(VIKING_GREETINGS)
 
 def test_voice_line(mode):
     if mode=='Professional':return 'HEIMDALL online. Voice systems operational.'
     if mode=='Maximum sarcasm':return 'HEIMDALL online. Everything is functioning exactly as designed. How uninspiring.'
     if mode=='Dry wit':return 'HEIMDALL online. Even the voice system has decided to cooperate.'
-    return 'HEIMDALL online. Voice systems are ready.'
+    if mode=='Copilot':return 'HEIMDALL online. Voice systems are ready.'
+    return 'HEIMDALL online. Voice is up. Speak clearly.'
 
 def situational_quip(mode,kind):
-    if mode!='Maximum sarcasm':return ''
-    options={
-        'no_telemetry':(' Even the ship is withholding information from me now.',' An entire ship, and not a word of useful data. Marvelous.'),
-        'memory':(' At last, something in this universe that stays where I put it.',' Another fragment of the void, neatly catalogued.'),
-        'timer':(' Time continues its relentless march. I will let you know when it arrives.',' One more tiny appointment with the inevitable.'),
-    }
+    if mode=='Maximum sarcasm':
+        options={
+            'no_telemetry':(' Even the ship is withholding information from me now.',' An entire ship, and not a word of useful data. Marvelous.'),
+            'memory':(' At last, something in this universe that stays where I put it.',' Another fragment of the void, neatly catalogued.'),
+            'timer':(' Time continues its relentless march. I will let you know when it arrives.',' One more tiny appointment with the inevitable.'),
+        }
+    elif mode=='Viking':
+        options={
+            'no_telemetry':(' The ship is silent. I hate flying blind.',' No telemetry. Fix that before you invent a story.'),
+            'memory':(' Noted. Do not make me hunt for it later.',' Saved. Try to remember it yourself next time.'),
+            'timer':(' Clock is running. Do not wander off.',' Timer set. I will bark when it is done.'),
+        }
+    else:
+        return ''
     return random.choice(options[kind]) if kind in options else ''

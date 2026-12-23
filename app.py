@@ -16,9 +16,10 @@ from roasts import RoastClock, active_game
 from idiocracy import ComedyClock
 from radio_tracks import RadioCommentClock
 from rsi_news import NewsService
-from dynamic_banter import Cue, Request, DynamicBanter, LIFETIME, context as banter_context, CREDIT_KINDS, credit_summary, SEAT_EXIT_FALLBACK
+from dynamic_banter import Cue, Request, DynamicBanter, LIFETIME, context as banter_context, CREDIT_KINDS, credit_summary, seat_exit_fallback
 from speech_lane import SpeechLane, lane_for
 from welcome import Welcome
+from watch_report import watch_report, flying_report, landing_report, orders_report, praise_report
 from flight_events import link_status,diagnose,Flight,panel as flight_panel,report as flight_report
 from ship_alerts import shield_faces, Needs, Watch, display, speak_alerts, dashboard, enqueue, priority
 import os, sys, json, queue, threading, time, base64, io, ctypes, subprocess, random
@@ -62,6 +63,24 @@ ADVISOR_COMMANDS = {
     'copilot report': 'tactical advice',
     'fuel range': 'fuel range',
     'combat debrief': 'combat debrief',
+    'watch report': 'watch report',
+    'how is the watch': 'watch report',
+    'how s the watch': 'watch report',
+    'flying report': 'flying report',
+    'how am i flying': 'flying report',
+    'rate my flying': 'flying report',
+    'how s my flying': 'flying report',
+    'landing report': 'landing report',
+    'how was the landing': 'landing report',
+    'how was my landing': 'landing report',
+    'how s my landing': 'landing report',
+    'how s the landing': 'landing report',
+    'orders': 'orders',
+    'current orders': 'orders',
+    'what are we doing': 'orders',
+    'crew briefing': 'orders',
+    'praise me': 'praise me',
+    'impress me': 'praise me',
 }
 
 def advisor_command(text):
@@ -150,6 +169,8 @@ class App:
         for caption, command in (
             ('Shared history','shared history'), ('Tactical advice','tactical advice'),
             ('Fuel range','fuel range'), ('Combat debrief','combat debrief'),
+            ('Watch report','watch report'), ('Flying report','flying report'),
+            ('Landing report','landing report'), ('Current orders','orders'), ('Praise me','praise me'),
             ('Economy report','economy report'), ('Cargo manifest','cargo manifest'),
             ('Economy command guide','economy help'),
         ):
@@ -179,6 +200,7 @@ class App:
         root._crt_exclude=avatar_canvas # keep portrait immune to full-screen CRT corruption
         self.crt_enabled=bool(self.cfg.get("crt_effects",False));self.crt_clock=CRTClock(time.monotonic())
         self.avatar=PixelAvatar(avatar_canvas,ACCENT,1)
+        self.avatar.set_personality(self.mode)
         self.avatar.render(crt=False)
         avatar_menu=tk.Menu(avatar_canvas,tearoff=False,bg=RECESS,fg=TEXT,activebackground=ACCENT,activeforeground=RECESS)
         for gesture,caption in GESTURES.items():
@@ -655,6 +677,7 @@ class App:
         except OSError as e: self.events.put(('log','Could not save voice volume: '+str(e)))
     def change_mode(self,event=None):
         self.mode=self.mode_var.get(); self.cfg['personality']=self.mode
+        if hasattr(self,'avatar'):self.avatar.set_personality(self.mode)
         try:
             tmp=CONFIG.with_suffix('.tmp'); tmp.write_text(json.dumps(self.cfg,indent=2),encoding='utf-8'); tmp.replace(CONFIG)
         except OSError as e: self.events.put(('log','Could not save personality: '+str(e)))
@@ -870,6 +893,7 @@ class App:
         now=time.monotonic()
         facts=banter_context(snap,getattr(self.flight_log,'loc',None),self.autonomy.mode)
         facts.update(cue.facts)
+        facts['teasing_allowed']=bool(self.cfg.get('roast_banter',True) and self.mode!='Professional')
         return Request(Cue(cue.kind,facts),self.telemetry.connection_generation,now+LIFETIME[cue.kind],ticket)
     def submit_banter(self,cue,snap,ticket=None):
         now=time.monotonic()
@@ -879,7 +903,7 @@ class App:
         if not accepted and cue.kind in CREDIT_KINDS:
             self.events.put(('log','GPT // Credit reaction not queued (connection or background slot unavailable).'))
             self.jobs.put(('banter',(now,cue.kind,credit_summary(cue))))
-        elif not accepted and cue.kind=='seat_exit':self.jobs.put(('banter',(now,cue.kind,SEAT_EXIT_FALLBACK)))
+        elif not accepted and cue.kind=='seat_exit':self.jobs.put(('banter',(now,cue.kind,seat_exit_fallback(self.mode,self.mode=='Professional'))))
         return accepted
     def queue_mission_celebration(self,snap,contract):
         # The immediate celebration is independent of account availability.
@@ -916,7 +940,9 @@ class App:
             or self.mode=='Professional'):return False
         if kind=='mission':
             if not self.cfg.get('mission_commentary',True):return False
-        elif not self.cfg.get('roast_banter',True):return False
+        elif kind=='idle':
+            pass
+        elif kind not in ('ship','pull','spend','profit','stress','seat_exit') and not self.cfg.get('roast_banter',True):return False
         if kind in ('pull','ship'):
             if not self.cfg.get('flight_banter',True):return False
             current=banter_context(snap).get('ship')
@@ -955,7 +981,7 @@ class App:
                 reason=getattr(self.dynamic_banter,'last_failure',None)
                 self.events.put(('log','GPT // Credit reaction unavailable: '+(reason if isinstance(reason,str) else 'no timely original response')+'.'))
                 self.jobs.put(('banter',(now,req.cue.kind,credit_summary(req.cue))))
-        elif req.cue.kind=='seat_exit' and not line:self.jobs.put(('banter',(now,req.cue.kind,SEAT_EXIT_FALLBACK)))
+        elif req.cue.kind=='seat_exit' and not line:self.jobs.put(('banter',(now,req.cue.kind,seat_exit_fallback(self.mode,self.mode=='Professional'))))
         elif req.cue.kind=='news' and not line:self.jobs.put(('dynamic_banter',(req,'RSI has posted a recent Comm-Link article titled '+req.cue.facts['headline']+'. The link is in your communications log.')))
         else:self.jobs.put(('dynamic_banter',(req,line)))
         self.offer_pending_mission(snap)
@@ -987,6 +1013,15 @@ class App:
         tactical,startup=self.tactical.update(snap,self.cfg,self.telemetry.connection_generation,ready=self.volume>0 and not warnings and not (self.busy.is_set() or self.ptt_active or self.wake_pending or self.alert_active.is_set() or self.muted.is_set()) and self.jobs.empty() and time.monotonic()-self.last_voice_activity>1)
         if hasattr(self, 'copilot'):
             self.copilot.observe(snap, mission_connection, self.combat_active, self.tactical.fuel_ready)
+            if self.combat_active:
+                if not getattr(self,'combat_seen',False):
+                    self.fight_before=getattr(self.copilot,'last_fight',None)
+                self.combat_seen=True
+            elif getattr(self,'combat_seen',False) and not self.sdk_awareness.downed:
+                fight=getattr(self.copilot,'last_fight',None)
+                self.combat_seen=False
+                if fight and fight is not getattr(self,'fight_before',None) and fight is not getattr(self,'debriefed_fight',None):
+                    self.pending_debrief=fight
         if hasattr(self, 'crew_history') and self.cfg.get('relationship_memory', True):
             self.crew_history.observe(snap, mission_connection, sdk_events, self.telemetry.session.relationship_missions())
         warnings.extend(tactical)
@@ -1010,12 +1045,12 @@ class App:
                 self.queue_mission_celebration(snap,self.flight_log.missions.last_completed_contract)
             else:self.jobs.put(('announce',nav))
             quiet=False
-        event_line=self.sdk_awareness.update(snap,sdk_events,self.telemetry.connection_generation,ready=quiet and self.alarms.empty(),professional=self.mode=="Professional",roast=self.cfg.get("roast_banter",True),seat_exit_ready=active_game(snap) and not self.combat_active and self.autonomy.mode not in ("Combat","Medical emergency","Ship startup","Offline") and (self.mode=="Professional" or not self.cfg.get("roast_banter",True) or (self.dynamic_banter.active is None and getattr(self,"pending_mission_banter",None) is None)))
+        event_line=self.sdk_awareness.update(snap,sdk_events,self.telemetry.connection_generation,ready=quiet and self.alarms.empty(),professional=self.mode=="Professional",roast=self.cfg.get("roast_banter",True),seat_exit_ready=active_game(snap) and not self.combat_active and self.autonomy.mode not in ("Combat","Medical emergency","Ship startup","Offline") and (self.mode=="Professional" or not self.cfg.get("roast_banter",True) or (self.dynamic_banter.active is None and getattr(self,"pending_mission_banter",None) is None)),mode=self.mode)
         if isinstance(event_line,Cue):
             self.submit_banter(event_line,snap);quiet=False
         elif event_line:self.jobs.put(("announce",event_line));quiet=False
         if not hasattr(self,'welcome'):self.welcome=Welcome()
-        greeting=self.welcome.update(snap,time.monotonic(),ready=quiet and self.alarms.empty() and not self.combat_active and not self.sdk_awareness.downed,professional=self.mode=='Professional')
+        greeting=self.welcome.update(snap,time.monotonic(),ready=quiet and self.alarms.empty() and not self.combat_active and not self.sdk_awareness.downed,professional=self.mode=='Professional',mode=self.mode,roast=self.cfg.get('roast_banter',True) and self.mode!='Professional')
         if greeting:self.jobs.put(('announce',greeting));quiet=False
         self.situation.altitude_next=max(self.situation.altitude_next,self.autonomy.altitude_next)
         advisory=self.situation.update(snap,self.telemetry.connection_generation,quiet and not warnings and self.cfg.get('situational_alerts',True))
@@ -1040,6 +1075,17 @@ class App:
         restricted=self.cfg.get('operational_modes',True) and self.autonomy.mode in ('Combat','Medical emergency')
         reminder=self.needs.update(snap,self.cfg,quiet and not damage and time.monotonic()>=self.flight.quiet_until)
         if reminder:self.jobs.put(('announce',reminder));quiet=False
+        if getattr(self,'pending_debrief',None) and quiet and not self.combat_active and not self.sdk_awareness.downed and hasattr(self,'copilot'):
+            fight=self.pending_debrief
+            self.pending_debrief=None; self.debriefed_fight=fight; self.combat_seen=False
+            spoken,report=self.copilot.report('combat debrief')
+            if report:
+                self.events.put(('log',report))
+                if self.mode=='Viking' and self.cfg.get('roast_banter',True):
+                    spoken+=' You are still breathing. Next time make it look deliberate.'
+                elif self.mode=='Viking':
+                    spoken+=' Fight is over. Check the ship before you brag.'
+                self.jobs.put(('announce',spoken));quiet=False
         if hasattr(self,'copilot') and self.cfg.get('copilot_advice',True):
             now=time.monotonic()
             advisor=self.copilot.advisory(now, quiet and self.alarms.empty() and not damage,
@@ -1057,7 +1103,7 @@ class App:
         config_reaction=self.flight_reactions.update(snap,self.telemetry.connection_generation,
             ready=quiet and self.alarms.empty() and time.monotonic()>=self.flight.quiet_until,
             enabled=self.cfg.get('flight_banter',True),danger=bool(warnings or damage or restricted or self.combat_active or self.sdk_awareness.downed),
-            professional=self.mode=='Professional' or not self.cfg.get('roast_banter',True))
+            professional=self.mode=='Professional',mode=self.mode)
         if config_reaction:self.jobs.put(('announce',config_reaction));quiet=False
         remark=self.flight.update(snap,quiet and not reminder and self.cfg.get('flight_banter',True),bool(damage),self.mode=='Professional',roast=self.cfg.get('roast_banter',True))
         if remark:
@@ -1081,15 +1127,16 @@ class App:
             safe=quiet and not noteworthy and not self.combat_active and self.autonomy.mode not in ('Combat','Medical emergency','Ship startup') and not self.sdk_awareness.downed and now>=self.flight.quiet_until and self.alarms.empty()
             philosophy=self.cfg.get('existential_drift',True) and self.mode!='Professional'
             roast=self.cfg.get('roast_banter',True) and self.mode!='Professional'
+            watch=self.mode!='Professional'
             if not hasattr(self,'roast_clock'):self.roast_clock=RoastClock()
-            offer=self.roast_clock.poll(now,active_game(snap),roast,self.roast_ready(now) and not any((warnings,nav,event_line,greeting,advisory,startup,auto,reminder,remark,spend,engagement)) and now-self.drift.last_spoken>=30)
+            offer=self.roast_clock.poll(now,active_game(snap),watch,self.roast_ready(now) and not any((warnings,nav,event_line,greeting,advisory,startup,auto,reminder,remark,spend,engagement)) and now-self.drift.last_spoken>=30)
             if offer:
                 ticket,cue=offer
                 self.submit_banter(cue,snap,ticket)
                 safe=False;noteworthy=True
             # Keep the philosophical scheduler independent; never reset the roast
             # deadline merely because another announcement or command occurred.
-            thought=self.drift.update(now,self.telemetry.connection_generation,bool(snap),self.flight_log.jump,safe and now-self.roast_clock.last_delivered>=30,noteworthy,philosophy,philosophy=philosophy)
+            thought=self.drift.update(now,self.telemetry.connection_generation,bool(snap),self.flight_log.jump,safe and now-self.roast_clock.last_delivered>=30,noteworthy,philosophy,philosophy=philosophy,personality=self.mode)
             if thought:self.jobs.put(('banter',(now,'philosophy',self.thought_cache.take() or thought)))
         self.poll_banter(snap)
         self.poll_radio_comment(time.monotonic())
@@ -1402,6 +1449,22 @@ class App:
                 if not hasattr(self,'crew_history') or not self.cfg.get('relationship_memory',True):
                     return 'Persistent pilot relationship is disabled under Settings, Intelligence.'
                 spoken,report=self.crew_history.report()
+            elif advisor=='watch report':
+                snap=self.telemetry.snapshot()
+                if not snap:return 'No fresh telemetry. '+self.telemetry.status+'.'
+                spoken,report=watch_report(snap,getattr(self.flight_log,'loc',None),getattr(self.autonomy,'mode',None),self.mode)
+            elif advisor=='flying report':
+                spoken,report=flying_report(getattr(self.telemetry,'session',None),getattr(self.flight_log,'data',{}).get('peaks'),self.mode,self.cfg.get('roast_banter',True) and self.mode!='Professional')
+            elif advisor=='landing report':
+                snap=self.telemetry.snapshot()
+                if not snap:return 'No fresh telemetry. '+self.telemetry.status+'.'
+                spoken,report=landing_report(snap,self.mode)
+            elif advisor=='orders':
+                snap=self.telemetry.snapshot()
+                if not snap:return 'No fresh telemetry. '+self.telemetry.status+'.'
+                spoken,report=orders_report(snap,getattr(self.flight_log,'loc',None),getattr(self.autonomy,'mode',None),self.mode)
+            elif advisor=='praise me':
+                spoken,report=praise_report(getattr(self.telemetry,'session',None),self.mode,self.cfg.get('roast_banter',True) and self.mode!='Professional')
             else:
                 if not hasattr(self,'copilot'):
                     return 'The tactical advisor is unavailable.'
@@ -1426,22 +1489,23 @@ class App:
             return answer
         cmd=normalize(s)
         if cmd in ('roast me','give me a hard time','give me shit'):
-            if self.mode=='Professional' or not self.cfg.get('roast_banter',True):return 'Roast mode is off. You can turn it on under Settings, Intelligence, with a non-professional personality.'
+            if self.mode=='Professional' or not self.cfg.get('roast_banter',True):return 'Roast mode is off. Turn it on under Settings, Intelligence, if you want me to hit back.'
             if not getattr(self,'plan',None):return 'Connect ChatGPT if you want a fresh roast.'
             if not hasattr(self,'dynamic_banter'):self.dynamic_banter=DynamicBanter(HOME/'banter_history.json')
             facts=banter_context(self.telemetry.snapshot(),getattr(getattr(self,'flight_log',None),'loc',None),getattr(getattr(self,'autonomy',None),'mode',None))
+            facts['teasing_allowed']=True
             try:answer=self.dynamic_banter.generate(self.plan,self.cfg.get('plan_model','auto'),Cue('manual',facts),self.mode)
             except Exception:answer=None
             if not answer:return 'I could not get a fresh roast. Check the ChatGPT connection.'
             self.reply_humor=True;return answer
         if cmd in COMMANDS:return situation_report(self.telemetry.snapshot(),cmd)
         level=getattr(self,'corruption',0)
-        new_level,report=diagnostics(cmd,level)
+        new_level,report=diagnostics(cmd,level,getattr(self,'mode','Viking'))
         if report:
             if new_level!=level:self.events.put(('purge',None))
             return report
         if cmd in ('what does heimdall stand for','what does your name stand for','who is heimdall','what is heimdall'):
-            return 'Heimdall is named for the Norse guardian of the Bifrost. I am your copilot.'
+            return 'Heimdall is named for the Norse guardian of the Bifrost. I am your copilot. Keep up.'
         match=re.fullmatch(r'(?:start|set)(?: a)? (\d+) (minute|minutes|second|seconds)(?: timer)?',cmd)
         if match:
             seconds=int(match[1])*(60 if match[2].startswith('minute') else 1)
@@ -1503,8 +1567,8 @@ class App:
                         'scan my screen','analyze my screen','read my screen','take a screenshot')
         screen_request=any(cmd==phrase or cmd.startswith(phrase+' ') for phrase in screen_phrases)
         if screen_request and not self.cfg.get('vision_enabled',False):
-            return 'Screen analysis is off. You can enable on-demand screen analysis in Settings, General.'
-        if not self.plan: return 'I cannot reach ChatGPT right now. Local ship functions still work.'
+            return 'Screen analysis is off. Enable on-demand screen analysis in Settings, General, if you want eyes on the display.'
+        if not self.plan: return 'I cannot reach ChatGPT right now. Local ship functions still work. I can still watch the ship.'
         self.plan.access()
         content=[{'type':'input_text','text':s}]
         if screen_request:

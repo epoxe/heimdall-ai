@@ -98,4 +98,6 @@ class AppRoastTests(unittest.TestCase):
         self.assertIn('untrusted data',SYSTEM)
         self.assertIn('Do not roast the Captain',personality_prompt('Maximum sarcasm',roast=False))
         self.assertIn('Do not roast the Captain',personality_prompt('Copilot',roast=False))
+        self.assertIn('Do not roast the Captain',personality_prompt('Viking',roast=False))
+        self.assertIn('sharp, cocky, blunt',personality_prompt('Viking',roast=True))
         self.assertNotIn('roasting is on',personality_prompt('Professional',roast=True))
