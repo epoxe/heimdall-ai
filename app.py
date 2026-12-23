@@ -17,9 +17,10 @@ from idiocracy import ComedyClock
 from radio_tracks import RadioCommentClock
 from rsi_news import NewsService
 from dynamic_banter import Cue, Request, DynamicBanter, LIFETIME, context as banter_context, CREDIT_KINDS, credit_summary, seat_exit_fallback
+from cockpit_talk import CockpitTalk, TALK_KINDS, local_line as talk_line
 from speech_lane import SpeechLane, lane_for
 from welcome import Welcome
-from watch_report import watch_report, flying_report, landing_report, orders_report, praise_report
+from watch_report import watch_report, flying_report, landing_report, orders_report
 from flight_events import link_status,diagnose,Flight,panel as flight_panel,report as flight_report
 from ship_alerts import shield_faces, Needs, Watch, display, speak_alerts, dashboard, enqueue, priority
 import os, sys, json, queue, threading, time, base64, io, ctypes, subprocess, random
@@ -79,8 +80,6 @@ ADVISOR_COMMANDS = {
     'current orders': 'orders',
     'what are we doing': 'orders',
     'crew briefing': 'orders',
-    'praise me': 'praise me',
-    'impress me': 'praise me',
 }
 
 def advisor_command(text):
@@ -124,7 +123,7 @@ class App:
         self.voice_mode=self.cfg.get('voice_mode','Both'); self.voice_mode=self.voice_mode if self.voice_mode in VOICE_MODES else 'Both'; self.mic_error=None
         self.volume=volume_scale(self.cfg.get('voice_volume',1.0)); self.volume_save_job=None
         self.laugh_sounds=bool(self.cfg.get('laugh_sounds',True)); self.command_chirps=bool(self.cfg.get('command_chirps',True)); self.chirp_failed=False; self.chirping=False; self.chirp_kind=None; self.ptt_active=False; self.wake_pending=False; self.last_voice_activity=0
-        self.situation=Advisory(); self.flight_reactions=FlightReactions(); self.plan=None; self.levels=[0.0]*48; self.audio_at=0; self.speaking=False; self.avatar_pcm=(0.0,0.0); self.avatar_lipsync=None; self.alert_lipsync=None; self.avatar_neural=False; self.voice_fault=False; self.phase=0; self.mode=self.cfg.get('personality',DEFAULT_PERSONALITY); self.timers=[]; self.recording=False
+        self.situation=Advisory(); self.flight_reactions=FlightReactions(); self.cockpit_talk=CockpitTalk(); self.plan=None; self.levels=[0.0]*48; self.audio_at=0; self.speaking=False; self.avatar_pcm=(0.0,0.0); self.avatar_lipsync=None; self.alert_lipsync=None; self.avatar_neural=False; self.voice_fault=False; self.phase=0; self.mode=self.cfg.get('personality',DEFAULT_PERSONALITY); self.timers=[]; self.recording=False
         self.radio_comment_clock=RadioCommentClock()
         self.news=NewsService(HOME/'rsi_news_seen.json')
         self.radio=Radio(self.cfg.get('radio_volume',35),self.radio_duck,lambda msg:self.events.put(('log','HCN // '+msg)))
@@ -170,7 +169,7 @@ class App:
             ('Shared history','shared history'), ('Tactical advice','tactical advice'),
             ('Fuel range','fuel range'), ('Combat debrief','combat debrief'),
             ('Watch report','watch report'), ('Flying report','flying report'),
-            ('Landing report','landing report'), ('Current orders','orders'), ('Praise me','praise me'),
+            ('Landing report','landing report'), ('Current orders','orders'),
             ('Economy report','economy report'), ('Cargo manifest','cargo manifest'),
             ('Economy command guide','economy help'),
         ):
@@ -904,6 +903,9 @@ class App:
             self.events.put(('log','GPT // Credit reaction not queued (connection or background slot unavailable).'))
             self.jobs.put(('banter',(now,cue.kind,credit_summary(cue))))
         elif not accepted and cue.kind=='seat_exit':self.jobs.put(('banter',(now,cue.kind,seat_exit_fallback(self.mode,self.mode=='Professional'))))
+        elif not accepted and cue.kind in TALK_KINDS:
+            line=talk_line(cue.kind,cue.facts,self.mode,self.cfg.get('roast_banter',True) and self.mode!='Professional')
+            if line:self.jobs.put(('banter',(now,cue.kind,line)))
         return accepted
     def queue_mission_celebration(self,snap,contract):
         # The immediate celebration is independent of account availability.
@@ -942,7 +944,7 @@ class App:
             if not self.cfg.get('mission_commentary',True):return False
         elif kind=='idle':
             pass
-        elif kind not in ('ship','pull','spend','profit','stress','seat_exit') and not self.cfg.get('roast_banter',True):return False
+        elif kind not in ('ship','pull','spend','profit','stress','seat_exit',*TALK_KINDS) and not self.cfg.get('roast_banter',True):return False
         if kind in ('pull','ship'):
             if not self.cfg.get('flight_banter',True):return False
             current=banter_context(snap).get('ship')
@@ -969,7 +971,7 @@ class App:
         if result is None:
             self.offer_pending_mission(snap);return
         req,line=result;now=time.monotonic()
-        if (not line and req.cue.kind not in (*CREDIT_KINDS,'seat_exit','news')) or not self.banter_valid(req,now,snap) or (getattr(self,"pending_mission_banter",None) is not None and req.cue.kind in ("idle","pull","ship","stress","radio","news")):
+        if (not line and req.cue.kind not in (*CREDIT_KINDS,'seat_exit','news',*TALK_KINDS)) or not self.banter_valid(req,now,snap) or (getattr(self,"pending_mission_banter",None) is not None and req.cue.kind in ("idle","pull","ship","stress","radio","news",*TALK_KINDS)):
             self.dynamic_banter.take()
             if req.ticket is not None:self.roast_clock.finish(req.ticket,now,False,retry=False)
             self.offer_pending_mission(snap);return
@@ -982,6 +984,9 @@ class App:
                 self.events.put(('log','GPT // Credit reaction unavailable: '+(reason if isinstance(reason,str) else 'no timely original response')+'.'))
                 self.jobs.put(('banter',(now,req.cue.kind,credit_summary(req.cue))))
         elif req.cue.kind=='seat_exit' and not line:self.jobs.put(('banter',(now,req.cue.kind,seat_exit_fallback(self.mode,self.mode=='Professional'))))
+        elif req.cue.kind in TALK_KINDS and not line:
+            fallback=talk_line(req.cue.kind,req.cue.facts,self.mode,self.cfg.get('roast_banter',True) and self.mode!='Professional')
+            if fallback:self.jobs.put(('banter',(now,req.cue.kind,fallback)))
         elif req.cue.kind=='news' and not line:self.jobs.put(('dynamic_banter',(req,'RSI has posted a recent Comm-Link article titled '+req.cue.facts['headline']+'. The link is in your communications log.')))
         else:self.jobs.put(('dynamic_banter',(req,line)))
         self.offer_pending_mission(snap)
@@ -1109,6 +1114,11 @@ class App:
         if remark:
             if isinstance(remark[1],Cue):self.submit_banter(remark[1],snap)
             else:self.jobs.put(('banter',(time.monotonic(),*remark)))
+        if not hasattr(self,'cockpit_talk'):self.cockpit_talk=CockpitTalk()
+        talk=self.cockpit_talk.update(snap,self.telemetry.connection_generation,ready=quiet and not remark and not damage and self.mode!='Professional' and not self.combat_active and not self.sdk_awareness.downed and self.autonomy.mode not in ('Combat','Medical emergency','Ship startup','Offline'),now=time.monotonic())
+        if talk:
+            self.submit_banter(talk,snap)
+            quiet=False
         # Keep the balance aggregation pending until the background slot is free,
         # rather than losing transactions whenever another remark is generating.
         credit_ready=quiet and not damage and not reminder and not remark and time.monotonic()>=self.flight.quiet_until and not self.combat_active and not self.sdk_awareness.downed and active_game(snap)
@@ -1463,8 +1473,6 @@ class App:
                 snap=self.telemetry.snapshot()
                 if not snap:return 'No fresh telemetry. '+self.telemetry.status+'.'
                 spoken,report=orders_report(snap,getattr(self.flight_log,'loc',None),getattr(self.autonomy,'mode',None),self.mode)
-            elif advisor=='praise me':
-                spoken,report=praise_report(getattr(self.telemetry,'session',None),self.mode,self.cfg.get('roast_banter',True) and self.mode!='Professional')
             else:
                 if not hasattr(self,'copilot'):
                     return 'The tactical advisor is unavailable.'

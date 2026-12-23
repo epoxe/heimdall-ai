@@ -76,7 +76,7 @@ def flying_report(session, peaks=None, personality='Viking', roast=False):
     elif personality == 'Viking' and missions:
         parts.append('You finished work. Do not get smug yet.')
     elif personality == 'Viking':
-        parts.append('Show me a clean run before you ask for praise.')
+        parts.append('No finished job on the record. I am not clapping for potential.')
     spoken = ' '.join(parts)
     lines = ['FLYING REPORT', spoken, 'Only observed gameplay counts. Unnamed duplicate hulls cannot be distinguished. High-G peaks come from the local flight log.']
     return spoken, '\n'.join(lines)
@@ -136,7 +136,7 @@ def landing_report(frame, personality='Viking'):
     if hydrogen is not None:
         parts.append('Hydrogen fuel at ' + str(round(hydrogen * 100)) + ' percent.')
     if personality == 'Viking' and landed is True:
-        parts.append('We are on the ground. I will not invent how pretty that landing was.')
+        parts.append('We are on the ground. I will not invent how that landing looked.')
     elif personality == 'Viking' and landed is False:
         parts.append('Get it down before you ask me how it looked.')
     spoken = ' '.join(parts)
@@ -187,28 +187,3 @@ def orders_report(frame, location=None, mode=None, personality='Viking'):
         parts.append('That is the job I can see. Do the next real step.')
     spoken = ' '.join(parts)
     return spoken, 'ORDERS\n' + spoken
-
-def praise_report(session, personality='Viking', roast=False):
-    data = session.snapshot() if session is not None else None
-    if not data or not data.get('seen_game'):
-        spoken = 'No gameplay telemetry this session. I will not praise flying I did not see.'
-        return spoken, 'PRAISE\n' + spoken
-    missions = data.get('missions') or []
-    ships = data.get('ships') or []
-    parts = ['Praise report. Observed results only.']
-    parts.append('Observed time in game: ' + duration(data.get('seconds') or 0) + '.')
-    parts.append('Distinct ship models flown: ' + str(len(ships)) + '.')
-    parts.append('Tracked missions with all visible objectives completed: ' + str(len(missions)) + '.')
-    if missions:
-        if personality == 'Viking' and roast:
-            parts.append('You finished work. That was adequate. Do not get used to the compliment.')
-        elif personality == 'Viking':
-            parts.append('You finished work. Noted.')
-        else:
-            parts.append('Those completed objectives are on the record.')
-    elif personality == 'Viking':
-        parts.append('Bring me a finished job before you ask for praise.')
-    else:
-        parts.append('No completed tracked mission is on the record yet.')
-    spoken = ' '.join(parts)
-    return spoken, 'PRAISE\n' + spoken
